@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { useCart } from '../context/CartContext';
-import { Heart, ShoppingBag, Eye, Check } from 'lucide-react';
+import { Heart, ShoppingCart, Check } from 'lucide-react';
 
 export default function ProductCard({ product }) {
   const [isAdding, setIsAdding] = useState(false);
@@ -13,9 +13,11 @@ export default function ProductCard({ product }) {
 
   const sellingPrice = product.sellingPrice || product.price || 0;
   const regularPrice = product.regularPrice || product.oldPrice || 0;
-  const discount = regularPrice > sellingPrice
-    ? Math.round(((regularPrice - sellingPrice) / regularPrice) * 100) : 0;
-  const productImage = product.featuredImage || product.images?.[0] || 'https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?w=600&q=80';
+  const saveAmount = regularPrice > sellingPrice ? regularPrice - sellingPrice : 0;
+  const productImage =
+    product.featuredImage ||
+    product.images?.[0] ||
+    'https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?w=600&q=80';
 
   const stockQty = typeof product.stockQuantity === 'number' ? product.stockQuantity : 10;
   const inStock = stockQty > 0 && product.stockStatus !== 'out_of_stock';
@@ -40,145 +42,98 @@ export default function ProductCard({ product }) {
   };
 
   return (
-    <div
-      className="product-card group flex flex-col rounded-2xl overflow-hidden transition-all duration-300"
-      style={{
-        background: '#FFFFFF',
-        border: '1px solid #E7DED5',
-        boxShadow: '0 2px 10px rgba(43,27,24,0.05)',
-      }}
-      onMouseEnter={e => {
-        e.currentTarget.style.boxShadow = '0 10px 30px rgba(43,27,24,0.12)';
-        e.currentTarget.style.transform = 'translateY(-3px)';
-      }}
-      onMouseLeave={e => {
-        e.currentTarget.style.boxShadow = '0 2px 10px rgba(43,27,24,0.05)';
-        e.currentTarget.style.transform = 'translateY(0)';
-      }}
-    >
-      {/* ── Product Image Container ─────────────────────────────── */}
-      <Link href={`/product/${product.slug}`} className="relative aspect-square overflow-hidden block" style={{ background: '#F7F1E8' }}>
-        {discount > 0 && (
-          <span
-            className="absolute top-2.5 left-2.5 z-10 px-2 py-0.5 rounded-lg text-white text-[11px] font-bold shadow-sm"
-            style={{ background: '#B89558' }}
-          >
-            {discount}% ছাড়
+    <div className="product-card group flex flex-col bg-white rounded border border-gray-200 overflow-hidden shadow-sm hover:shadow-lg transition-all duration-200">
+      {/* ── Image Area with Star Tech "Save: ৳XXX" Purple Badge ── */}
+      <Link
+        href={`/product/${product.slug}`}
+        className="relative aspect-square bg-white p-3 border-b border-gray-100 block overflow-hidden"
+      >
+        {saveAmount > 0 && (
+          <span className="absolute top-2.5 left-0 z-10 px-2.5 py-0.5 rounded-r bg-[#6E2594] text-white text-[11px] font-semibold shadow-sm">
+            Save: ৳{saveAmount.toLocaleString()}
           </span>
         )}
 
-        {/* Wishlist Button */}
         <button
           onClick={handleWishlist}
-          className="absolute top-2.5 right-2.5 z-10 w-8 h-8 rounded-full flex items-center justify-center transition-all shadow-sm hover:scale-110"
-          style={{ background: '#FFFFFF', border: '1px solid #E7DED5' }}
+          className="absolute top-2 right-2 z-10 w-7 h-7 rounded-full bg-white/90 border border-gray-200 flex items-center justify-center hover:border-[#EF4A23] transition-colors"
           aria-label="Wishlist"
         >
           <Heart
-            className="w-4 h-4 transition-colors"
-            fill={wishlisted ? '#B89558' : 'none'}
-            style={{ color: wishlisted ? '#B89558' : '#80736B' }}
+            className="w-3.5 h-3.5"
+            fill={wishlisted ? '#EF4A23' : 'none'}
+            style={{ color: wishlisted ? '#EF4A23' : '#666666' }}
           />
         </button>
 
         <img
           src={productImage}
           alt={product.nameBn || product.name}
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          className="w-full h-full object-cover rounded group-hover:scale-105 transition-transform duration-300"
         />
-
-        {/* Quick View Overlay Bar on hover */}
-        <div className="absolute inset-x-0 bottom-0 p-2 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex justify-center">
-          <span className="text-[11px] text-white font-bold flex items-center gap-1 bg-black/60 px-3 py-1 rounded-full backdrop-blur-sm">
-            <Eye size={12} /> বিস্তারিত দেখুন
-          </span>
-        </div>
       </Link>
 
       {/* ── Product Info ─────────────────────────────────────────── */}
-      <div className="flex flex-col flex-grow p-3.5 md:p-4">
-        {/* Category Badge */}
-        <div className="flex items-center justify-between mb-1">
-          <p className="text-[11px] font-bold tracking-wider uppercase text-[#B89558]">
+      <div className="flex flex-col flex-grow p-3.5">
+        <div className="flex items-center justify-between gap-1 mb-1">
+          <span className="text-[11px] font-semibold text-[#3749BB] truncate">
             {product.category?.nameBn || product.category?.name || 'ইসলামিক পণ্য'}
-          </p>
+          </span>
           <span
-            className={`text-[10px] font-semibold px-2 py-0.5 rounded-md ${
-              inStock ? 'bg-[#E8F5EE] text-[#32805A]' : 'bg-red-50 text-red-600'
+            className={`text-[10px] font-semibold px-1.5 py-0.5 rounded ${
+              inStock ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-600'
             }`}
           >
-            {inStock ? 'ইন স্টক' : 'স্টক শেষ'}
+            {inStock ? 'In Stock' : 'Out of Stock'}
           </span>
         </div>
 
-        {/* Bengali Product Name */}
         <Link href={`/product/${product.slug}`}>
           <h3
-            className="text-xs md:text-sm font-bold line-clamp-2 mb-1 leading-snug hover:text-[#B89558] transition-colors"
-            style={{ color: '#2B1B16' }}
+            className="text-[13px] md:text-sm font-semibold text-[#111111] hover:text-[#EF4A23] hover:underline line-clamp-2 leading-snug mb-1.5 transition-colors"
             title={product.nameBn || product.name}
           >
             {product.nameBn || product.name}
           </h3>
         </Link>
 
-        {/* Optional English subtitle */}
         {product.nameBn && product.name && (
-          <p className="text-[11px] text-[#80736B] line-clamp-1 mb-2 font-medium">
+          <p className="text-[11px] text-[#666666] line-clamp-1 mb-2">
             {product.name}
           </p>
         )}
 
-        {/* Variants indicator if available */}
-        {product.sizes && product.sizes.length > 0 && (
-          <div className="flex items-center gap-1 mb-2.5 flex-wrap">
-            <span className="text-[10px] text-[#80736B]">সাইজ:</span>
-            {product.sizes.slice(0, 3).map((s, idx) => (
-              <span
-                key={idx}
-                className="text-[10px] px-1.5 py-0.5 rounded border border-[#E7DED5] text-[#2B1B16] bg-[#FAF6F0]"
-              >
-                {s}
-              </span>
-            ))}
-            {product.sizes.length > 3 && (
-              <span className="text-[9px] text-[#80736B]">+{product.sizes.length - 3}</span>
-            )}
-          </div>
-        )}
-
-        {/* Price Row */}
-        <div className="flex items-baseline gap-2 mt-auto mb-3">
-          <span className="text-base md:text-lg font-black" style={{ color: '#2B1B16' }}>
+        {/* Price Row (Star Tech Signature Orange Price) */}
+        <div className="flex items-baseline gap-2 mt-auto pt-2 border-t border-gray-100 mb-3">
+          <span className="text-base md:text-[17px] font-bold text-[#EF4A23]">
             ৳{sellingPrice.toLocaleString()}
           </span>
-          {discount > 0 && (
-            <span className="text-xs line-through text-[#80736B] font-medium">
+          {saveAmount > 0 && (
+            <span className="text-xs line-through text-[#666666]">
               ৳{regularPrice.toLocaleString()}
             </span>
           )}
         </div>
 
-        {/* Action Buttons */}
-        <div className="grid grid-cols-2 gap-2">
+        {/* Action Buttons (Star Tech Buy Now + Add to Cart) */}
+        <div className="grid grid-cols-2 gap-1.5">
           {inStock ? (
             <button
               onClick={handleAddToCart}
               disabled={isAdding || added}
-              className="w-full text-xs font-bold py-2 md:py-2.5 rounded-xl border transition-all flex items-center justify-center gap-1 active:scale-95"
-              style={{
-                background: added ? '#E8F5EE' : '#FAF6F0',
-                color: added ? '#32805A' : '#2B1B16',
-                borderColor: added ? '#32805A' : '#E7DED5',
-              }}
+              className={`w-full text-[11px] md:text-xs font-semibold py-2 rounded transition-colors flex items-center justify-center gap-1 ${
+                added
+                  ? 'bg-green-600 text-white'
+                  : 'bg-[#F2F4F8] hover:bg-[#3749BB] text-[#3749BB] hover:text-white'
+              }`}
             >
-              <ShoppingBag className="w-3.5 h-3.5" />
-              <span>{isAdding ? 'যুক্ত...' : added ? '✓ যুক্ত' : 'কার্টে'}</span>
+              {added ? <Check className="w-3.5 h-3.5" /> : <ShoppingCart className="w-3.5 h-3.5" />}
+              <span>{isAdding ? '...' : added ? 'Added' : 'কার্টে যোগ'}</span>
             </button>
           ) : (
             <button
               disabled
-              className="w-full py-2 text-xs font-bold rounded-xl cursor-not-allowed bg-gray-100 text-gray-400 border border-gray-200"
+              className="w-full py-2 text-[11px] font-semibold rounded bg-gray-100 text-gray-400 cursor-not-allowed"
             >
               স্টক শেষ
             </button>
@@ -186,10 +141,9 @@ export default function ProductCard({ product }) {
 
           <Link
             href={`/product/${product.slug}`}
-            className="w-full text-xs font-bold py-2 md:py-2.5 rounded-xl transition-all flex items-center justify-center text-center text-white active:scale-95 shadow-sm hover:opacity-90"
-            style={{ background: '#2B1B16' }}
+            className="w-full text-[11px] md:text-xs font-semibold py-2 rounded bg-[#EF4A23] hover:bg-[#D53E1B] text-white transition-colors flex items-center justify-center text-center"
           >
-            অর্ডার করুন
+            Buy Now
           </Link>
         </div>
       </div>

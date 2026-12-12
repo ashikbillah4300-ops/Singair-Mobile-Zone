@@ -4,7 +4,20 @@ import Link from "next/link";
 import { useState, useEffect } from "react";
 import { useCart } from "../context/CartContext";
 import { useAuth } from "../context/AuthContext";
-import { ShoppingBag, Heart, Search, User, Menu, X, LogOut, Home, LayoutGrid, Sparkles } from "lucide-react";
+import {
+  ShoppingBag,
+  Heart,
+  Search,
+  User,
+  Menu,
+  X,
+  LogOut,
+  Home,
+  LayoutGrid,
+  Gift,
+  Zap,
+  PackageCheck,
+} from "lucide-react";
 import CartDrawer from "./CartDrawer";
 import { useCategories } from "../context/CategoryContext";
 
@@ -14,7 +27,6 @@ export default function Navbar() {
   const { isSidebarOpen, toggleSidebar } = useCategories();
   const [searchOpen, setSearchOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
-  const [announcement, setAnnouncement] = useState("Singair Mobile Zone-এ স্বাগতম — আপনার পছন্দের ইসলামিক পণ্য এখন একসাথে।");
 
   useEffect(() => {
     if (cartOpen || isSidebarOpen) {
@@ -22,7 +34,9 @@ export default function Navbar() {
     } else {
       document.body.style.overflow = "unset";
     }
-    return () => { document.body.style.overflow = "unset"; };
+    return () => {
+      document.body.style.overflow = "unset";
+    };
   }, [cartOpen, isSidebarOpen]);
 
   const handleLogout = async () => {
@@ -34,174 +48,243 @@ export default function Navbar() {
     { href: "/", label: "হোম" },
     { href: "/shop", label: "সকল পণ্য" },
     { href: "/category/panjabi", label: "পাঞ্জাবি" },
-    { href: "/category/attar", label: "আতর" },
+    { href: "/category/attar", label: "আতর ও সুগন্ধি" },
     { href: "/category/topi", label: "টুপি" },
     { href: "/category/prayer-mats", label: "জায়নামাজ" },
     { href: "/category/tasbih", label: "তসবিহ" },
     { href: "/category/quran-and-books", label: "কুরআন ও বই" },
+    { href: "/category/islamic-gifts", label: "ইসলামিক উপহার" },
+    { href: "/category/ramadan-and-eid", label: "রমজান ও ঈদ" },
   ];
 
   return (
     <>
-      {/* ── Section 1: Slim Announcement Bar ──────────────────────── */}
-      <div className="border-b" style={{ borderColor: "#E7DED5", background: "#2B1B18" }}>
-        <div className="max-w-7xl mx-auto px-4 flex items-center justify-between h-9 text-xs" style={{ color: "#E7D7C4" }}>
-          <div className="flex items-center gap-2 truncate">
-            <span className="w-2 h-2 rounded-full animate-pulse" style={{ background: "#B89558" }}></span>
-            <span className="font-medium tracking-wide">{announcement}</span>
-          </div>
-          <div className="hidden sm:flex items-center gap-5 text-xs flex-shrink-0">
-            <span className="text-[#B89558] font-bold">সারাদেশে দ্রুত হোম ডেলিভারি ৳</span>
-            <Link href="/orders" className="hover:text-white transition-colors">অর্ডার ট্র্যাকিং</Link>
-            <Link href="/contact" className="hover:text-white transition-colors">যোগাযোগ</Link>
-          </div>
-        </div>
-      </div>
-
-      {/* ── Section 2: Header and Desktop Navigation ────────────────── */}
-      <nav className="hidden md:block sticky top-0 z-50"
-        style={{
-          background: "#FFFFFF",
-          borderBottom: "1px solid #E7DED5",
-          boxShadow: "0 2px 16px rgba(43,27,24,0.06)",
-        }}>
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="flex items-center justify-between h-16 gap-5">
-
-            {/* Singair Mobile Zone Logo */}
+      {/* ── Desktop Star Tech-Style Dark Navy Header ────────────────── */}
+      <header className="hidden md:block sticky top-0 z-50 bg-[#081621] text-white shadow-md">
+        <div className="max-w-[1320px] mx-auto px-4">
+          <div className="flex items-center justify-between h-[72px] gap-5">
+            {/* Brand Logo */}
             <Link href="/" className="flex items-center gap-2.5 flex-shrink-0 group">
               <img
                 src="/singair-mobile-zone-logo.png"
-                alt="Singair Mobile Zone emblem"
-                className="h-10 w-auto object-contain transition-transform group-hover:scale-105"
+                alt="Singair Mobile Zone"
+                className="h-10 w-auto object-contain rounded bg-white/95 p-0.5 transition-transform group-hover:scale-105"
               />
-              <span className="text-xs font-bold tracking-wide text-[#3E2723] whitespace-nowrap">
-                Singair Mobile Zone
-              </span>
+              <div className="leading-tight">
+                <span className="block text-base font-extrabold tracking-tight text-white">
+                  Singair Mobile Zone
+                </span>
+                <span className="block text-[10px] text-[#EF4A23] font-semibold tracking-wider uppercase">
+                  সিঙ্গাইর মোবাইল জোন
+                </span>
+              </div>
             </Link>
 
-            {/* Search Bar for Islamic Products */}
-            <div className="flex-1 max-w-lg">
-              <form action="/search" method="GET" className="relative">
-                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: "#80736B" }} />
+            {/* Star Tech Clean White Search Bar */}
+            <div className="flex-1 max-w-xl">
+              <form action="/search" method="GET" className="relative flex items-center">
                 <input
                   type="text"
                   name="q"
-                  placeholder="পাঞ্জাবি, আতর, জায়নামাজ, কুরআন শরীফ খুঁজুন..."
-                  className="w-full pl-10 pr-24 py-2.5 text-sm rounded-xl focus:outline-none transition-all"
-                  style={{
-                    background: "#F7F1E8",
-                    border: "1.5px solid #E7DED5",
-                    color: "#2A211D",
-                  }}
-                  onFocus={e => { e.target.style.borderColor = "#B89558"; e.target.style.boxShadow = "0 0 0 3px rgba(184,149,88,0.15)"; }}
-                  onBlur={e => { e.target.style.borderColor = "#E7DED5"; e.target.style.boxShadow = "none"; }}
+                  placeholder="Search... (পাঞ্জাবি, আতর, জায়নামাজ, কুরআন খুঁজুন)"
+                  className="w-full h-10 pl-4 pr-11 text-sm rounded bg-white text-[#111111] placeholder-[#666666] focus:outline-none focus:ring-2 focus:ring-[#EF4A23]"
                 />
-                <button type="submit"
-                  className="absolute right-1.5 top-1/2 -translate-y-1/2 px-3.5 py-1.5 rounded-lg text-xs font-bold text-white transition-all hover:opacity-90"
-                  style={{ background: "#2B1B16" }}>
-                  অনুসন্ধান
+                <button
+                  type="submit"
+                  aria-label="Search"
+                  className="absolute right-0 top-0 h-10 w-10 flex items-center justify-center text-[#081621] hover:text-[#EF4A23] transition-colors"
+                >
+                  <Search className="w-4 h-4" />
                 </button>
               </form>
             </div>
 
-            {/* Actions: Wishlist, Cart, Account */}
-            <div className="flex items-center gap-2">
-              {/* Wishlist */}
-              <Link href="/wishlist"
-                className="relative p-2.5 rounded-xl transition-all hover:bg-[#F7F1E8]"
-                title="পছন্দের তালিকা">
-                <Heart className="w-5 h-5" style={{ color: "#2B1B16" }} />
+            {/* Star Tech Right Action Items */}
+            <div className="flex items-center gap-4 lg:gap-5 flex-shrink-0">
+              {/* Offers */}
+              <Link href="/shop" className="flex items-center gap-2 group">
+                <Gift className="w-5 h-5 text-[#EF4A23] group-hover:scale-110 transition-transform" />
+                <div className="leading-tight hidden lg:block">
+                  <span className="block text-xs font-bold text-white group-hover:text-[#EF4A23] transition-colors">
+                    Offers
+                  </span>
+                  <span className="block text-[10px] text-gray-400">বিশেষ ছাড়</span>
+                </div>
               </Link>
 
-              {/* Shopping Cart */}
-              <button onClick={() => setCartOpen(true)}
-                className="relative p-2.5 rounded-xl transition-all hover:bg-[#F7F1E8]"
-                title="শপিং ব্যাগ">
-                <ShoppingBag className="w-5 h-5" style={{ color: "#2B1B16" }} />
-                {cartCount > 0 && (
-                  <span className="absolute -top-1 -right-1 w-5 h-5 text-white text-xs rounded-full flex items-center justify-center font-bold"
-                    style={{ background: "#B89558" }}>
-                    {cartCount}
+              {/* Hot Deals / Categories */}
+              <Link href="/categories" className="flex items-center gap-2 group">
+                <Zap className="w-5 h-5 text-[#EF4A23] group-hover:scale-110 transition-transform" />
+                <div className="leading-tight hidden lg:block">
+                  <span className="block text-xs font-bold text-white group-hover:text-[#EF4A23] transition-colors">
+                    Collections
                   </span>
-                )}
-              </button>
+                  <span className="block text-[10px] text-gray-400">সকল ক্যাটাগরি</span>
+                </div>
+              </Link>
 
-              {/* Account & Login */}
-              {!authLoading && (
-                user ? (
-                  <div className="flex items-center gap-1.5">
-                    <Link href="/profile"
-                      className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-bold text-white transition-all hover:opacity-90"
-                      style={{ background: "#2B1B16" }}>
-                      <User className="w-4 h-4 text-[#B89558]" />
-                      {user.name?.split(" ")[0] || "অ্যাকাউন্ট"}
+              {/* Wishlist */}
+              <Link href="/wishlist" className="flex items-center gap-2 group" title="উইশলিস্ট">
+                <Heart className="w-5 h-5 text-[#EF4A23] group-hover:scale-110 transition-transform" />
+                <div className="leading-tight hidden xl:block">
+                  <span className="block text-xs font-bold text-white group-hover:text-[#EF4A23] transition-colors">
+                    Wishlist
+                  </span>
+                  <span className="block text-[10px] text-gray-400">পছন্দের পণ্য</span>
+                </div>
+              </Link>
+
+              {/* Account */}
+              {!authLoading &&
+                (user ? (
+                  <div className="flex items-center gap-2">
+                    <Link href="/profile" className="flex items-center gap-2 group">
+                      <User className="w-5 h-5 text-[#EF4A23]" />
+                      <div className="leading-tight">
+                        <span className="block text-xs font-bold text-white group-hover:text-[#EF4A23]">
+                          {user.name?.split(" ")[0] || "Account"}
+                        </span>
+                        <span className="block text-[10px] text-gray-400">প্রোফাইল</span>
+                      </div>
                     </Link>
-                    <button onClick={handleLogout}
-                      className="p-2 rounded-xl transition-all hover:bg-[#F7F1E8]"
-                      style={{ color: "#2B1B16" }} title="লগআউট">
-                      <LogOut className="w-5 h-5" />
+                    <button
+                      onClick={handleLogout}
+                      className="p-1.5 rounded bg-white/10 hover:bg-[#EF4A23] text-white transition-colors"
+                      title="লগআউট"
+                    >
+                      <LogOut className="w-3.5 h-3.5" />
                     </button>
                   </div>
                 ) : (
-                  <Link href="/login"
-                    className="px-4 py-2 rounded-xl text-sm font-bold text-white transition-all hover:opacity-90"
-                    style={{ background: "#2B1B16" }}>
-                    লগইন / সাইন আপ
+                  <Link href="/login" className="flex items-center gap-2 group">
+                    <User className="w-5 h-5 text-[#EF4A23]" />
+                    <div className="leading-tight">
+                      <span className="block text-xs font-bold text-white group-hover:text-[#EF4A23] transition-colors">
+                        Account
+                      </span>
+                      <span className="block text-[10px] text-gray-400">লগইন / রেজিস্টার</span>
+                    </div>
                   </Link>
-                )
-              )}
+                ))}
+
+              {/* Cart */}
+              <button
+                onClick={() => setCartOpen(true)}
+                className="relative flex items-center gap-2 group"
+                title="শপিং কার্ট"
+              >
+                <div className="relative">
+                  <ShoppingBag className="w-5 h-5 text-[#EF4A23] group-hover:scale-110 transition-transform" />
+                  <span className="absolute -top-2 -right-2 min-w-[18px] h-[18px] px-1 bg-[#EF4A23] text-white text-[10px] rounded-full flex items-center justify-center font-bold">
+                    {cartCount}
+                  </span>
+                </div>
+                <div className="leading-tight hidden lg:block text-left">
+                  <span className="block text-xs font-bold text-white group-hover:text-[#EF4A23] transition-colors">
+                    Cart
+                  </span>
+                  <span className="block text-[10px] text-gray-400">ব্যাগ দেখুন</span>
+                </div>
+              </button>
+
+              {/* Star Tech Signature Gradient Action Button */}
+              <Link
+                href="/orders"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded text-xs font-bold text-white shadow-sm transition-all hover:opacity-90"
+                style={{
+                  background: "linear-gradient(90deg, #3749BB 0%, #0E7490 50%, #EF4A23 100%)",
+                }}
+              >
+                <PackageCheck className="w-4 h-4" />
+                <span>অর্ডার ট্র্যাক</span>
+              </Link>
             </div>
           </div>
         </div>
-      </nav>
 
-      {/* ── Mobile Top Bar ─────────────────────────────────────────── */}
-      <div className="md:hidden sticky top-0 z-50"
-        style={{ background: "#FFFFFF", borderBottom: "1px solid #E7DED5", boxShadow: "0 2px 12px rgba(43,27,24,0.06)" }}>
-        <div className="flex items-center justify-between px-4 py-2.5">
-          {/* Logo */}
+        {/* ── Star Tech White Category Navigation Strip ───────────────── */}
+        <nav className="bg-white border-b border-gray-200 shadow-sm">
+          <div className="max-w-[1320px] mx-auto px-4">
+            <ul className="flex items-center justify-between gap-1 overflow-x-auto no-scrollbar py-2.5">
+              {navLinks.map((link) => (
+                <li key={link.href} className="flex-shrink-0">
+                  <Link
+                    href={link.href}
+                    className="px-2.5 py-1.5 text-[13px] font-semibold text-[#111111] hover:text-[#EF4A23] transition-colors whitespace-nowrap block"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </nav>
+      </header>
+
+      {/* ── Mobile Top Bar (Star Tech Dark Navy) ────────────────────── */}
+      <div className="md:hidden sticky top-0 z-50 bg-[#081621] text-white shadow-md">
+        <div className="flex items-center justify-between px-3 py-2.5">
+          <button
+            onClick={toggleSidebar}
+            className="p-2 rounded hover:bg-white/10 transition-colors"
+            aria-label="ক্যাটাগরি মেনু"
+          >
+            <Menu className="w-5 h-5 text-white" />
+          </button>
+
           <Link href="/" className="flex items-center gap-2">
             <img
               src="/singair-mobile-zone-logo.png"
-              alt="Singair Mobile Zone emblem"
-              className="h-8 w-auto object-contain"
+              alt="Singair Mobile Zone"
+              className="h-7 w-auto object-contain rounded bg-white p-0.5"
             />
-            <span className="text-sm font-bold text-[#3E2723] whitespace-nowrap">Singair Mobile Zone</span>
+            <span className="text-sm font-bold text-white whitespace-nowrap">
+              Singair Mobile Zone
+            </span>
           </Link>
 
-          <div className="flex items-center gap-2">
-            <button onClick={() => setSearchOpen(!searchOpen)}
-              className="p-2 rounded-lg transition-all hover:bg-[#F7F1E8]"
-              aria-label="Search">
-              {searchOpen
-                ? <X className="w-5 h-5" style={{ color: "#2B1B16" }} />
-                : <Search className="w-5 h-5" style={{ color: "#2B1B16" }} />}
+          <div className="flex items-center gap-1">
+            <button
+              onClick={() => setSearchOpen(!searchOpen)}
+              className="p-2 rounded hover:bg-white/10 transition-colors"
+              aria-label="Search"
+            >
+              {searchOpen ? (
+                <X className="w-5 h-5 text-[#EF4A23]" />
+              ) : (
+                <Search className="w-5 h-5 text-white" />
+              )}
             </button>
-            <button onClick={toggleSidebar}
-              className="p-2 rounded-lg transition-all hover:bg-[#F7F1E8]"
-              aria-label="ক্যাটাগরি মেনু">
-              <Menu className="w-5 h-5" style={{ color: "#2B1B16" }} />
+            <button
+              onClick={() => setCartOpen(true)}
+              className="relative p-2 rounded hover:bg-white/10 transition-colors"
+              aria-label="Cart"
+            >
+              <ShoppingBag className="w-5 h-5 text-white" />
+              {cartCount > 0 && (
+                <span className="absolute top-0.5 right-0.5 w-4 h-4 bg-[#EF4A23] text-white text-[10px] rounded-full flex items-center justify-center font-bold">
+                  {cartCount}
+                </span>
+              )}
             </button>
           </div>
         </div>
 
         {/* Expandable Search */}
         {searchOpen && (
-          <div className="px-4 pb-3">
-            <form action="/search" method="GET" className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: "#80736B" }} />
+          <div className="px-3 pb-3">
+            <form action="/search" method="GET" className="relative flex">
               <input
                 type="text"
                 name="q"
                 placeholder="পাঞ্জাবি, আতর, জায়নামাজ খুঁজুন..."
-                className="w-full pl-9 pr-16 py-2.5 text-sm rounded-xl focus:outline-none"
-                style={{ background: "#F7F1E8", border: "1.5px solid #B89558", color: "#2A211D" }}
+                className="w-full h-9 pl-3 pr-16 text-sm rounded bg-white text-[#111111] focus:outline-none"
                 autoFocus
               />
-              <button type="submit"
-                className="absolute right-2 top-1/2 -translate-y-1/2 px-3 py-1 rounded-lg text-xs font-bold text-white"
-                style={{ background: "#2B1B16" }}>
+              <button
+                type="submit"
+                className="absolute right-0 top-0 h-9 px-3 rounded-r text-xs font-bold text-white bg-[#EF4A23]"
+              >
                 খুঁজুন
               </button>
             </form>
@@ -210,63 +293,57 @@ export default function Navbar() {
       </div>
 
       {/* ── Mobile Bottom Navigation Bar ────────────────────────────── */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 shadow-[0_-4px_24px_rgba(43,27,24,0.3)]"
-        style={{
-          background: "#2B1B16",
-          borderTop: "1px solid rgba(184,149,88,0.25)",
-          paddingBottom: "env(safe-area-inset-bottom, 0px)"
-        }}>
+      <div
+        className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-[#081621] border-t border-white/10 shadow-[0_-4px_20px_rgba(8,22,33,0.35)]"
+        style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
+      >
         <div className="flex items-center justify-around py-2 px-1 max-w-md mx-auto">
-
-          {/* Home */}
-          <Link href="/"
-            className="flex flex-col items-center justify-center flex-1 py-1 transition-all active:scale-95 text-[#F7F1E8]/80 hover:text-[#B89558]">
+          <Link
+            href="/"
+            className="flex flex-col items-center justify-center flex-1 py-1 text-gray-300 hover:text-[#EF4A23]"
+          >
             <Home className="w-5 h-5 mb-0.5" />
-            <span className="text-[10px] font-semibold tracking-wide">হোম</span>
+            <span className="text-[10px] font-semibold">হোম</span>
           </Link>
 
-          {/* Shop */}
-          <Link href="/shop"
-            className="flex flex-col items-center justify-center flex-1 py-1 transition-all active:scale-95 text-[#F7F1E8]/80 hover:text-[#B89558]">
+          <Link
+            href="/shop"
+            className="flex flex-col items-center justify-center flex-1 py-1 text-gray-300 hover:text-[#EF4A23]"
+          >
             <LayoutGrid className="w-5 h-5 mb-0.5" />
-            <span className="text-[10px] font-semibold tracking-wide">সকল পণ্য</span>
+            <span className="text-[10px] font-semibold">সকল পণ্য</span>
           </Link>
 
-          {/* Cart — Raised Center Button */}
           <div className="flex-1 flex justify-center -mt-6">
             <button
               onClick={() => setCartOpen(true)}
-              className="relative w-14 h-14 rounded-full flex items-center justify-center active:scale-95 transition-all"
-              style={{
-                background: "linear-gradient(135deg, #B89558 0%, #3A251E 100%)",
-                boxShadow: "0 6px 20px rgba(184,149,88,0.4)",
-                border: "3.5px solid #2B1B16"
-              }}
+              className="relative w-13 h-13 p-3.5 rounded-full flex items-center justify-center bg-[#EF4A23] border-4 border-[#081621] shadow-lg active:scale-95 transition-transform"
               aria-label="Open Cart"
             >
-              <ShoppingBag className="w-6 h-6 text-white" />
+              <ShoppingBag className="w-5 h-5 text-white" />
               {cartCount > 0 && (
-                <span className="absolute -top-1 -right-1 w-5 h-5 text-white text-[10px] rounded-full flex items-center justify-center font-bold bg-[#2B1B16] border border-[#B89558]">
+                <span className="absolute -top-1 -right-1 w-5 h-5 bg-[#3749BB] text-white text-[10px] rounded-full flex items-center justify-center font-bold border border-white">
                   {cartCount}
                 </span>
               )}
             </button>
           </div>
 
-          {/* Wishlist */}
-          <Link href="/wishlist"
-            className="flex flex-col items-center justify-center flex-1 py-1 transition-all active:scale-95 text-[#F7F1E8]/80 hover:text-[#B89558]">
+          <Link
+            href="/wishlist"
+            className="flex flex-col items-center justify-center flex-1 py-1 text-gray-300 hover:text-[#EF4A23]"
+          >
             <Heart className="w-5 h-5 mb-0.5" />
-            <span className="text-[10px] font-semibold tracking-wide">উইশলিস্ট</span>
+            <span className="text-[10px] font-semibold">উইশলিস্ট</span>
           </Link>
 
-          {/* Account */}
-          <Link href={user ? "/profile" : "/login"}
-            className="flex flex-col items-center justify-center flex-1 py-1 transition-all active:scale-95 text-[#F7F1E8]/80 hover:text-[#B89558]">
+          <Link
+            href={user ? "/profile" : "/login"}
+            className="flex flex-col items-center justify-center flex-1 py-1 text-gray-300 hover:text-[#EF4A23]"
+          >
             <User className="w-5 h-5 mb-0.5" />
-            <span className="text-[10px] font-semibold tracking-wide">{user ? "প্রোফাইল" : "লগইন"}</span>
+            <span className="text-[10px] font-semibold">{user ? "প্রোফাইল" : "লগইন"}</span>
           </Link>
-
         </div>
       </div>
 
@@ -281,9 +358,6 @@ export default function Navbar() {
         removeFromCart={removeFromCart}
         clearCart={clearCart}
       />
-
-      {/* Mobile spacer */}
-      <div className="md:hidden h-20" />
     </>
   );
 }

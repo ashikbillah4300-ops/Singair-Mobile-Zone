@@ -1,26 +1,26 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 /* ============================================================
-   Singair Mobile Zone — Dark Chocolate Global Design System
+   Singair Mobile Zone — Star Tech Inspired Global Design System
    ============================================================ */
 
 :root {
-  --choco-primary:   #3E2723;
-  --choco-deep:      #2B1B18;
-  --choco-secondary: #5D4037;
-  --choco-medium:    #795548;
-  --choco-caramel:   #C49A6C;
-  --choco-cream:     #FAF6F0;
-  --choco-border:    #E7DED5;
-  --choco-text:      #2B211D;
-  --choco-muted:     #80736B;
-  --choco-success:   #32805A;
-  --choco-star:      #E5A33D;
-  --choco-white:     #FFFFFF;
+  --st-navy:         #081621;
+  --st-navy-light:   #0F2438;
+  --st-orange:       #EF4A23;
+  --st-orange-hover: #D53E1B;
+  --st-blue:         #3749BB;
+  --st-purple:       #6E2594;
+  --st-bg:           #F2F4F8;
+  --st-white:        #FFFFFF;
+  --st-border:       #E5E7EB;
+  --st-text:         #111111;
+  --st-muted:        #666666;
+  --st-success:      #16A34A;
 }
 
 /* Base */
@@ -34,9 +34,9 @@ html, body {
 }
 
 body {
-  font-family: 'Hind Siliguri', 'Inter', system-ui, sans-serif;
-  background-color: var(--choco-cream);
-  color: var(--choco-text);
+  font-family: 'Hind Siliguri', 'Trebuchet MS', 'Inter', system-ui, sans-serif;
+  background-color: var(--st-bg);
+  color: var(--st-text);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
@@ -50,10 +50,10 @@ body { -ms-overflow-style: none; scrollbar-width: none; }
 /* ============================================================
    Typography
    ============================================================ */
-.font-display { font-family: 'Playfair Display', Georgia, serif; }
+.font-display { font-family: 'Hind Siliguri', 'Trebuchet MS', 'Inter', sans-serif; }
 
 /* ============================================================
-   Buttons — Dark Chocolate System
+   Buttons — Star Tech System
    ============================================================ */
 .btn-choco {
   display: inline-flex;
@@ -61,22 +61,18 @@ body { -ms-overflow-style: none; scrollbar-width: none; }
   justify-content: center;
   gap: 0.5rem;
   padding: 0.625rem 1.5rem;
-  background-color: var(--choco-primary);
-  color: var(--choco-white);
-  font-weight: 700;
+  background-color: var(--st-blue);
+  color: var(--st-white);
+  font-weight: 600;
   font-size: 0.875rem;
-  letter-spacing: 0.02em;
-  border-radius: 0.5rem;
+  border-radius: 0.25rem;
   border: none;
   cursor: pointer;
-  transition: background-color 0.2s, transform 0.15s, box-shadow 0.2s;
+  transition: background-color 0.2s, transform 0.15s;
 }
 .btn-choco:hover {
-  background-color: var(--choco-secondary);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 16px rgba(62,39,35,0.22);
+  background-color: var(--st-navy);
 }
-.btn-choco:active { transform: translateY(0); }
 
 .btn-caramel {
   display: inline-flex;
@@ -84,18 +80,17 @@ body { -ms-overflow-style: none; scrollbar-width: none; }
   justify-content: center;
   gap: 0.5rem;
   padding: 0.625rem 1.5rem;
-  background-color: var(--choco-caramel);
-  color: var(--choco-white);
-  font-weight: 700;
+  background-color: var(--st-orange);
+  color: var(--st-white);
+  font-weight: 600;
   font-size: 0.875rem;
-  border-radius: 0.5rem;
+  border-radius: 0.25rem;
   border: none;
   cursor: pointer;
   transition: all 0.2s;
 }
 .btn-caramel:hover {
-  background-color: #b08050;
-  transform: translateY(-1px);
+  background-color: var(--st-orange-hover);
 }
 
 .btn-outline-choco {
@@ -105,59 +100,57 @@ body { -ms-overflow-style: none; scrollbar-width: none; }
   gap: 0.5rem;
   padding: 0.625rem 1.5rem;
   background-color: transparent;
-  color: var(--choco-primary);
-  font-weight: 700;
+  color: var(--st-blue);
+  font-weight: 600;
   font-size: 0.875rem;
-  border-radius: 0.5rem;
-  border: 2px solid var(--choco-primary);
+  border-radius: 0.25rem;
+  border: 1.5px solid var(--st-blue);
   cursor: pointer;
   transition: all 0.2s;
 }
 .btn-outline-choco:hover {
-  background-color: var(--choco-primary);
-  color: var(--choco-white);
+  background-color: var(--st-blue);
+  color: var(--st-white);
 }
 
 /* ============================================================
    Cards
    ============================================================ */
 .card-choco {
-  background: var(--choco-white);
-  border: 1px solid var(--choco-border);
-  border-radius: 0.75rem;
-  box-shadow: 0 2px 12px rgba(62,39,35,0.07);
-  transition: box-shadow 0.25s, transform 0.25s;
+  background: var(--st-white);
+  border: 1px solid var(--st-border);
+  border-radius: 0.375rem;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+  transition: box-shadow 0.2s, transform 0.2s;
 }
 .card-choco:hover {
-  box-shadow: 0 8px 32px rgba(62,39,35,0.14);
-  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(8,22,33,0.10);
 }
 
 /* ============================================================
-   Product Card Buttons (keep for compatibility)
+   Product Card Buttons
    ============================================================ */
 .product-card .btn-action {
-  @apply relative font-black uppercase tracking-wide text-sm py-3 px-4 rounded-xl transition-all duration-200 border overflow-hidden flex items-center justify-center gap-2;
+  @apply relative font-semibold text-xs py-2 px-3 rounded transition-all duration-200 border flex items-center justify-center gap-1.5;
 }
 
 .product-card .btn-cart {
-  background: var(--choco-cream);
-  color: var(--choco-primary);
-  border-color: var(--choco-border);
+  background: #F2F4F8;
+  color: var(--st-blue);
+  border-color: transparent;
 }
 .product-card .btn-cart:hover {
-  background: #EFE2D4;
-  border-color: var(--choco-caramel);
-  color: var(--choco-primary);
+  background: var(--st-blue);
+  color: var(--st-white);
 }
 
 .product-card .btn-buy {
-  background: var(--choco-primary);
-  color: var(--choco-white);
+  background: var(--st-orange);
+  color: var(--st-white);
   border-color: transparent;
 }
 .product-card .btn-buy:hover {
-  background: var(--choco-secondary);
+  background: var(--st-orange-hover);
 }
 
 /* ============================================================
@@ -169,8 +162,8 @@ body { -ms-overflow-style: none; scrollbar-width: none; }
   height: 100%;
   width: 80%;
   max-width: 320px;
-  background: var(--choco-white);
-  box-shadow: 4px 0 32px rgba(62,39,35,0.18);
+  background: var(--st-white);
+  box-shadow: 4px 0 24px rgba(8,22,33,0.2);
 }
 
 .sidebar-enter  { transform: translateX(-100%); }
@@ -182,35 +175,35 @@ body { -ms-overflow-style: none; scrollbar-width: none; }
 .backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(43,27,24,0.45);
+  background: rgba(8,22,33,0.55);
   backdrop-filter: blur(2px);
 }
 
-.category-hover:hover { background-color: #EFE2D4; }
+.category-hover:hover { background-color: #F2F4F8; color: var(--st-orange); }
 
-.menu-item { border-bottom: 1px solid var(--choco-border); }
+.menu-item { border-bottom: 1px solid var(--st-border); }
 .menu-item:last-child { border-bottom: none; }
-.menu-label { display: block; cursor: pointer; user-select: none; transition: all 0.15s; display: flex; align-items: center; justify-content: space-between; }
+.menu-label { cursor: pointer; user-select: none; transition: all 0.15s; display: flex; align-items: center; justify-content: space-between; }
 .sub-menu { overflow: hidden; transition: max-height 0.3s ease; max-height: 0; }
 .menu-item.open .sub-menu { max-height: 1000px; }
 .icon-toggle { flex-shrink: 0; padding: 0.25rem; border-radius: 0.25rem; transition: all 0.15s; }
-.menu-item.open .icon-toggle { background-color: #EFE2D4; }
+.menu-item.open .icon-toggle { background-color: #F2F4F8; }
 
 @media (max-width: 768px) {
   .sub-menu { padding-left: 1rem; }
-  .menu-label:hover { background-color: #EFE2D4; }
-  .menu-item.open { background-color: #F5EDE3; border-color: var(--choco-border); }
+  .menu-label:hover { background-color: #F2F4F8; }
+  .menu-item.open { background-color: #F8FAFC; border-color: var(--st-border); }
 }
 
 /* ============================================================
    Forms
    ============================================================ */
 input, textarea, select {
-  color: var(--choco-text) !important;
-  font-family: 'Inter', system-ui, sans-serif;
+  color: var(--st-text) !important;
+  font-family: 'Hind Siliguri', 'Inter', system-ui, sans-serif;
 }
 input::placeholder, textarea::placeholder {
-  color: var(--choco-muted) !important;
+  color: var(--st-muted) !important;
 }
 
 /* ============================================================
@@ -220,13 +213,13 @@ input::placeholder, textarea::placeholder {
   from { opacity: 0; transform: translateY(12px); }
   to   { opacity: 1; transform: translateY(0); }
 }
-.animate-fadeInUp { animation: fadeInUp 0.4s ease-out; }
+.animate-fadeInUp { animation: fadeInUp 0.35s ease-out; }
 
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(6px); }
   to   { opacity: 1; transform: translateY(0); }
 }
-.animate-fadeIn { animation: fadeIn 0.3s ease-out; }
+.animate-fadeIn { animation: fadeIn 0.25s ease-out; }
 
 @keyframes spin {
   0%   { transform: rotate(0deg); }
@@ -237,8 +230,8 @@ input::placeholder, textarea::placeholder {
    Spinner
    ============================================================ */
 .spinner {
-  border: 3px solid #EFE2D4;
-  border-top: 3px solid var(--choco-caramel);
+  border: 3px solid #E5E7EB;
+  border-top: 3px solid var(--st-orange);
   border-radius: 50%;
   width: 24px; height: 24px;
   animation: spin 1s linear infinite;
@@ -260,17 +253,11 @@ input::placeholder, textarea::placeholder {
 .scroll-container { max-width: 100vw; overflow-x: hidden; box-sizing: border-box; }
 .vh100 { height: 100vh; }
 
-/* Rating stars */
-.star-gold { color: var(--choco-star); fill: var(--choco-star); }
+.star-gold { color: #F59E0B; fill: #F59E0B; }
 
-/* Active category pill */
 .cat-active {
-  background-color: #EFE2D4;
-  color: var(--choco-primary);
-  border-left: 3px solid var(--choco-caramel);
+  background-color: #FFF1ED;
+  color: var(--st-orange);
+  border-left: 3px solid var(--st-orange);
   font-weight: 700;
-}
-
-@media (max-width: 640px) {
-  .product-card .btn-action { @apply py-2.5 px-3 text-xs rounded-lg; }
 }
