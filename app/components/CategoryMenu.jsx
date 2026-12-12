@@ -46,7 +46,7 @@ export default function CategoryMenu() {
                 className="h-6 w-auto object-contain rounded bg-white p-0.5"
               />
               <span className="text-xs text-[#EF4A23] font-bold uppercase tracking-wider">
-                ক্যাটাগরি
+                Categories
               </span>
             </div>
             <button
@@ -64,7 +64,7 @@ export default function CategoryMenu() {
               className="flex items-center gap-2 px-3 py-2.5 rounded font-bold text-sm text-white mb-2 bg-[#EF4A23]"
             >
               <Smartphone size={16} />
-              <span>সকল মোবাইল ও এক্সেসরিজ</span>
+              <span>All Phones & Accessories</span>
             </Link>
 
             {categories.map((cat) => (
@@ -75,7 +75,7 @@ export default function CategoryMenu() {
 
         <div className="p-4 border-t border-gray-200 text-center text-xs bg-[#F2F4F8] text-[#666666]">
           <p className="font-bold text-[#081621]">Singair Mobile Zone</p>
-          <p className="text-[10px] mt-0.5">অফিশিয়াল স্মার্টফোন ও এক্সেসরিজ শপ</p>
+          <p className="text-[10px] mt-0.5">Official Smartphones & Accessories</p>
         </div>
       </div>
     </div>

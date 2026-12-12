@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Mail, Phone, MapPin, Facebook, Instagram, Youtube } from 'lucide-react';
+import { Phone, MapPin, Facebook, Instagram, Youtube } from 'lucide-react';
 import { ISLAMIC_CATEGORIES } from '@/lib/islamicCatalog';
 import { cleanWhatsAppNumber } from '@/lib/whatsapp';
 
@@ -10,7 +10,7 @@ export default function Footer() {
   const [contactInfo, setContactInfo] = useState({
     phone: '+880 1700-000000',
     email: 'support@singairmobilezone.com',
-    address: 'সিঙ্গাইর, মানিকগঞ্জ / ঢাকা, বাংলাদেশ',
+    address: 'Singair, Manikganj / Dhaka, Bangladesh',
   });
 
   useEffect(() => {
@@ -24,7 +24,7 @@ export default function Footer() {
             setContactInfo({
               phone: data.settings.contactPhone || data.settings.whatsappNumber || '+880 1700-000000',
               email: data.settings.contactEmail || 'support@singairmobilezone.com',
-              address: data.settings.contactAddress || 'সিঙ্গাইর, মানিকগঞ্জ / ঢাকা, বাংলাদেশ',
+              address: data.settings.contactAddress || 'Singair, Manikganj / Dhaka, Bangladesh',
             });
           }
         }
@@ -63,7 +63,7 @@ export default function Footer() {
     <footer className="bg-[#081621] text-gray-300 mt-10">
       <div className="max-w-[1320px] mx-auto px-4 py-12">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
-          {/* ── Support Column (Star Tech Pill Boxes) ───────────────── */}
+          {/* ── Support Column ─────────────────────────────────────── */}
           <div className="md:col-span-3">
             <h4 className="text-xs font-bold uppercase tracking-widest text-white mb-5">
               SUPPORT
@@ -78,7 +78,7 @@ export default function Footer() {
                   <Phone className="w-5 h-5 text-white group-hover:text-[#EF4A23] transition-colors" />
                 </div>
                 <div>
-                  <span className="block text-[11px] text-gray-400">সকাল ৯টা - রাত ১০টা</span>
+                  <span className="block text-[11px] text-gray-400">9 AM - 10 PM</span>
                   <span className="block text-sm font-bold text-[#EF4A23]">
                     {contactInfo.phone}
                   </span>
@@ -95,27 +95,27 @@ export default function Footer() {
                 <div>
                   <span className="block text-[11px] text-gray-400">Store Locator</span>
                   <span className="block text-sm font-bold text-[#EF4A23]">
-                    আমাদের শোরুম ও যোগাযোগ
+                    Find Our Showrooms
                   </span>
                 </div>
               </Link>
             </div>
           </div>
 
-          {/* ── About Us / Quick Links (2 Columns) ─────────────────── */}
+          {/* ── About Us & Categories ──────────────────────────────── */}
           <div className="md:col-span-6">
             <h4 className="text-xs font-bold uppercase tracking-widest text-white mb-5">
               ABOUT US & CATEGORIES
             </h4>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-2.5 text-[13px]">
               <Link href="/about" className="text-gray-400 hover:text-[#EF4A23] transition-colors">
-                আমাদের সম্পর্কে
+                About Us
               </Link>
               <Link href="/shop" className="text-gray-400 hover:text-[#EF4A23] transition-colors">
-                সকল পণ্য (Shop)
+                All Products
               </Link>
               <Link href="/orders" className="text-gray-400 hover:text-[#EF4A23] transition-colors">
-                অর্ডার ট্র্যাকিং
+                Order Tracking
               </Link>
               <Link href="/privacy" className="text-gray-400 hover:text-[#EF4A23] transition-colors">
                 Privacy Policy
@@ -124,7 +124,7 @@ export default function Footer() {
                 Terms & Conditions
               </Link>
               <Link href="/contact" className="text-gray-400 hover:text-[#EF4A23] transition-colors">
-                রিটার্ন ও রিফান্ড পলিসি
+                Refund & Return Policy
               </Link>
               {ISLAMIC_CATEGORIES.slice(0, 6).map((cat) => (
                 <Link
@@ -132,7 +132,7 @@ export default function Footer() {
                   href={`/category/${cat.slug}`}
                   className="text-gray-400 hover:text-[#EF4A23] transition-colors"
                 >
-                  {cat.nameBn}
+                  {cat.name}
                 </Link>
               ))}
             </div>
@@ -155,7 +155,6 @@ export default function Footer() {
               {contactInfo.email}
             </a>
 
-            {/* Social Icons */}
             <div className="flex items-center gap-2.5 mb-4">
               {[
                 { Icon: Facebook, href: '#', label: 'Facebook' },

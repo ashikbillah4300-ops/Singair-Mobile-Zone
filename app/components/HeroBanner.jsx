@@ -7,30 +7,30 @@ import { ChevronLeft, ChevronRight, Search, ArrowRight, Flame } from 'lucide-rea
 const heroSlides = [
   {
     id: 1,
-    tag: 'Singair Mobile Zone Official',
-    title: 'অফিশিয়াল স্মার্টফোন ও\nমোবাইল এক্সেসরিজ স্টোর',
-    description: 'Apple, Samsung, Xiaomi, OnePlus সহ সকল ব্র্যান্ডের অফিশিয়াল স্মার্টফোন এখন সেরা দামে।',
-    image: 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=1200&h=600&fit=crop&q=85',
-    link: '/category/smartphones',
-    ctaPrimary: 'স্মার্টফোন দেখুন',
+    tag: 'Latest Samsung Flagship',
+    title: 'Samsung Galaxy S25 Ultra &\nZ Fold6 Series Now Available',
+    description: 'Experience Galaxy AI, 200MP Pro-grade Camera & Official Warranty at the best price in Bangladesh.',
+    image: 'https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?w=1200&h=600&fit=crop&q=85',
+    link: '/search?q=Samsung',
+    ctaPrimary: 'Shop Samsung',
   },
   {
     id: 2,
-    tag: 'Audio & Smartwatches',
-    title: 'অরিজিনাল ইয়ারবাডস ও\nঅ্যামোলেড স্মার্টওয়াচ',
-    description: 'AirPods Pro, Anker Soundcore, Amazfit সহ সেরা মানের অডিও ও ওয়্যারেবল কালেকশন।',
-    image: 'https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=1200&h=600&fit=crop&q=85',
-    link: '/category/earbuds-audio',
-    ctaPrimary: 'ইয়ারবাডস দেখুন',
+    tag: 'Honor Magic & 200 Series',
+    title: 'Honor Magic6 Pro, Magic V3 &\nHonor 200 Pro 5G',
+    description: 'Studio-level Portrait Master, Ultra-Bounce Anti-Drop displays & massive Silicon-Carbon batteries.',
+    image: 'https://images.unsplash.com/photo-1592899677977-9c10ca588bbd?w=1200&h=600&fit=crop&q=85',
+    link: '/search?q=Honor',
+    ctaPrimary: 'Shop Honor',
   },
   {
     id: 3,
-    tag: 'Fast Charging & Power',
-    title: 'অরিজিনাল ফাস্ট চার্জার\nও পাওয়ার ব্যাংক কালেকশন',
-    description: 'Anker GaN চার্জার, Xiaomi 50W পাওয়ার ব্যাংক ও MagSafe এক্সেসরিজ সারাদেশে হোম ডেলিভারিতে।',
-    image: 'https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?w=1200&h=600&fit=crop&q=85',
-    link: '/category/chargers-cables',
-    ctaPrimary: 'চার্জার ও পাওয়ার ব্যাংক',
+    tag: 'Audio & Power Accessories',
+    title: 'Original Earbuds, Smartwatches\n& GaN Fast Chargers',
+    description: 'Apple AirPods Pro 2, Anker Soundcore, Amazfit & Xiaomi 50W Power Banks with nationwide delivery.',
+    image: 'https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=1200&h=600&fit=crop&q=85',
+    link: '/category/earbuds-audio',
+    ctaPrimary: 'Explore Accessories',
   },
 ];
 
@@ -92,7 +92,6 @@ export default function HeroBanner({ autoPlayInterval = 5000 }) {
               </div>
             ))}
 
-            {/* Carousel Arrows */}
             <button
               onClick={() =>
                 setCurrentSlide((p) => (p - 1 + heroSlides.length) % heroSlides.length)
@@ -110,7 +109,6 @@ export default function HeroBanner({ autoPlayInterval = 5000 }) {
               <ChevronRight className="w-5 h-5" />
             </button>
 
-            {/* Bottom Bars */}
             <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex gap-2">
               {heroSlides.map((_, i) => (
                 <button
@@ -130,17 +128,17 @@ export default function HeroBanner({ autoPlayInterval = 5000 }) {
             <div className="bg-[#FFE8A1] rounded p-5 flex flex-col justify-between shadow-sm border border-[#F5D67B]">
               <div>
                 <h3 className="text-base font-extrabold text-[#081621] text-center mb-1">
-                  দ্রুত ফোন খুঁজুন
+                  Quick Phone Finder
                 </h3>
                 <p className="text-[11px] text-[#444] text-center mb-3">
-                  মডেল বা ব্র্যান্ডের নাম লিখে সার্চ করুন
+                  Search by brand or model name
                 </p>
                 <form action="/search" method="GET" className="space-y-2.5">
                   <div className="relative">
                     <input
                       type="text"
                       name="q"
-                      placeholder="iPhone, Samsung, Redmi..."
+                      placeholder="Samsung, Honor, iPhone..."
                       className="w-full h-9 pl-3 pr-8 text-xs rounded bg-white border border-gray-300 text-[#111] focus:outline-none focus:border-[#3749BB]"
                     />
                     <Search className="w-3.5 h-3.5 text-gray-500 absolute right-2.5 top-1/2 -translate-y-1/2" />
@@ -149,19 +147,19 @@ export default function HeroBanner({ autoPlayInterval = 5000 }) {
                     type="submit"
                     className="w-full h-9 rounded text-xs font-bold text-white bg-[#3749BB] hover:bg-[#081621] transition-colors"
                   >
-                    Search Phone
+                    Find Product
                   </button>
                 </form>
               </div>
             </div>
 
             <Link
-              href="/category/smartwatches"
+              href="/search?q=Honor"
               className="relative flex-1 rounded overflow-hidden group shadow-sm border border-gray-200"
             >
               <img
                 src="https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=600&h=400&fit=crop&q=80"
-                alt="স্মার্টওয়াচ ও গ্যাজেট"
+                alt="Honor & Smartwatches"
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
               />
               <div
@@ -173,13 +171,13 @@ export default function HeroBanner({ autoPlayInterval = 5000 }) {
               />
               <div className="absolute inset-0 p-4 flex flex-col justify-end">
                 <span className="inline-flex items-center gap-1 self-start px-2 py-0.5 rounded text-[10px] font-bold bg-[#EF4A23] text-white mb-1.5">
-                  <Flame className="w-3 h-3" /> HOT OFFER
+                  <Flame className="w-3 h-3" /> HOT DEAL
                 </span>
                 <h4 className="text-sm font-bold text-white leading-snug">
-                  স্মার্টওয়াচ ও ইয়ারবাডস কালেকশন
+                  Latest Honor 5G & Smartwatches
                 </h4>
                 <span className="text-[11px] text-gray-200 mt-0.5 group-hover:text-[#EF4A23] transition-colors">
-                  অর্ডার করুন →
+                  Shop Now →
                 </span>
               </div>
             </Link>
@@ -193,7 +191,7 @@ export default function HeroBanner({ autoPlayInterval = 5000 }) {
             Notice
           </span>
           <p className="text-xs md:text-[13px] font-medium text-[#111111] truncate">
-            Singair Mobile Zone-এ পাচ্ছেন ১০০% অফিশিয়াল ও অরিজিনাল স্মার্টফোন এবং এক্সেসরিজ — সারাদেশে দ্রুত হোম ডেলিভারি!
+            Welcome to Singair Mobile Zone! Latest Samsung Galaxy & Honor 5G Smartphones now in stock with fast nationwide Cash on Delivery.
           </p>
         </div>
       </div>

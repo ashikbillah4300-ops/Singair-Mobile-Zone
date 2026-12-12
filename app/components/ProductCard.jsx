@@ -17,7 +17,7 @@ export default function ProductCard({ product }) {
   const productImage =
     product.featuredImage ||
     product.images?.[0] ||
-    'https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?w=600&q=80';
+    'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600&q=80';
 
   const stockQty = typeof product.stockQuantity === 'number' ? product.stockQuantity : 10;
   const inStock = stockQty > 0 && product.stockStatus !== 'out_of_stock';
@@ -43,7 +43,6 @@ export default function ProductCard({ product }) {
 
   return (
     <div className="product-card group flex flex-col bg-white rounded border border-gray-200 overflow-hidden shadow-sm hover:shadow-lg transition-all duration-200">
-      {/* ── Image Area with Star Tech "Save: ৳XXX" Purple Badge ── */}
       <Link
         href={`/product/${product.slug}`}
         className="relative aspect-square bg-white p-3 border-b border-gray-100 block overflow-hidden"
@@ -68,16 +67,15 @@ export default function ProductCard({ product }) {
 
         <img
           src={productImage}
-          alt={product.nameBn || product.name}
+          alt={product.name || product.nameBn}
           className="w-full h-full object-cover rounded group-hover:scale-105 transition-transform duration-300"
         />
       </Link>
 
-      {/* ── Product Info ─────────────────────────────────────────── */}
       <div className="flex flex-col flex-grow p-3.5">
         <div className="flex items-center justify-between gap-1 mb-1">
           <span className="text-[11px] font-semibold text-[#3749BB] truncate">
-            {product.category?.nameBn || product.category?.name || 'ইসলামিক পণ্য'}
+            {product.category?.name || product.category?.nameBn || 'Mobile & Tech'}
           </span>
           <span
             className={`text-[10px] font-semibold px-1.5 py-0.5 rounded ${
@@ -91,19 +89,18 @@ export default function ProductCard({ product }) {
         <Link href={`/product/${product.slug}`}>
           <h3
             className="text-[13px] md:text-sm font-semibold text-[#111111] hover:text-[#EF4A23] hover:underline line-clamp-2 leading-snug mb-1.5 transition-colors"
-            title={product.nameBn || product.name}
+            title={product.name || product.nameBn}
           >
-            {product.nameBn || product.name}
+            {product.name || product.nameBn}
           </h3>
         </Link>
 
-        {product.nameBn && product.name && (
+        {product.specification && (
           <p className="text-[11px] text-[#666666] line-clamp-1 mb-2">
-            {product.name}
+            {product.specification}
           </p>
         )}
 
-        {/* Price Row (Star Tech Signature Orange Price) */}
         <div className="flex items-baseline gap-2 mt-auto pt-2 border-t border-gray-100 mb-3">
           <span className="text-base md:text-[17px] font-bold text-[#EF4A23]">
             ৳{sellingPrice.toLocaleString()}
@@ -115,7 +112,6 @@ export default function ProductCard({ product }) {
           )}
         </div>
 
-        {/* Action Buttons (Star Tech Buy Now + Add to Cart) */}
         <div className="grid grid-cols-2 gap-1.5">
           {inStock ? (
             <button
@@ -128,14 +124,14 @@ export default function ProductCard({ product }) {
               }`}
             >
               {added ? <Check className="w-3.5 h-3.5" /> : <ShoppingCart className="w-3.5 h-3.5" />}
-              <span>{isAdding ? '...' : added ? 'Added' : 'কার্টে যোগ'}</span>
+              <span>{isAdding ? '...' : added ? 'Added' : 'Add to Cart'}</span>
             </button>
           ) : (
             <button
               disabled
               className="w-full py-2 text-[11px] font-semibold rounded bg-gray-100 text-gray-400 cursor-not-allowed"
             >
-              স্টক শেষ
+              Out of Stock
             </button>
           )}
 

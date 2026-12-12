@@ -15,12 +15,11 @@ export default function SearchPage() {
     ? []
     : ISLAMIC_PRODUCTS.filter((p) => {
         const nameMatch = p.name && p.name.toLowerCase().includes(lowerQuery);
-        const nameBnMatch = p.nameBn && p.nameBn.includes(lowerQuery);
+        const nameBnMatch = p.nameBn && p.nameBn.toLowerCase().includes(lowerQuery);
         const descMatch = p.description && p.description.toLowerCase().includes(lowerQuery);
-        const descBnMatch = p.descriptionBn && p.descriptionBn.includes(lowerQuery);
         const catMatch = p.category?.name && p.category.name.toLowerCase().includes(lowerQuery);
         const tagMatch = p.tags && p.tags.some((t) => t.toLowerCase().includes(lowerQuery));
-        return nameMatch || nameBnMatch || descMatch || descBnMatch || catMatch || tagMatch;
+        return nameMatch || nameBnMatch || descMatch || catMatch || tagMatch;
       });
 
   return (
@@ -28,19 +27,19 @@ export default function SearchPage() {
       <div className="max-w-[1320px] mx-auto px-4">
         <div className="mb-6">
           <div className="flex items-center gap-2 text-xs text-[#666666] mb-2">
-            <Link href="/" className="hover:text-[#EF4A23]">হোম</Link>
+            <Link href="/" className="hover:text-[#EF4A23]">Home</Link>
             <span>/</span>
-            <Link href="/shop" className="hover:text-[#EF4A23]">সকল পণ্য</Link>
+            <Link href="/shop" className="hover:text-[#EF4A23]">All Products</Link>
             <span>/</span>
-            <span className="text-[#111111] font-semibold">অনুসন্ধান ফলাফল</span>
+            <span className="text-[#111111] font-semibold">Search Results</span>
           </div>
 
           <h1 className="text-2xl md:text-3xl font-extrabold text-[#111111]">
-            {query ? `"${query}" এর অনুসন্ধান ফলাফল` : 'পণ্য অনুসন্ধান'}
+            {query ? `Search Results for "${query}"` : 'Search Products'}
           </h1>
           {query && (
             <p className="text-xs md:text-sm text-[#666666] mt-1">
-              মোট {matchingProducts.length} টি পণ্য পাওয়া গেছে
+              Found {matchingProducts.length} matching product(s)
             </p>
           )}
         </div>
@@ -48,21 +47,21 @@ export default function SearchPage() {
         {!query ? (
           <div className="bg-white rounded p-10 text-center border border-gray-200">
             <Search className="w-12 h-12 text-gray-400 mx-auto mb-3" />
-            <p className="text-sm text-[#666666]">অনুসন্ধান করতে ওপরে কোনো ফোন বা এক্সেসরিজের নাম লিখুন।</p>
+            <p className="text-sm text-[#666666]">Enter a phone brand, model, or accessory name above to search.</p>
           </div>
         ) : matchingProducts.length === 0 ? (
           <div className="bg-white rounded p-10 text-center border border-gray-200 max-w-xl mx-auto">
             <p className="text-base font-bold text-[#111111] mb-2">
-              দুঃখিত, &quot;{query}&quot; সম্পর্কিত কোনো পণ্য পাওয়া যায়নি।
+              Sorry, no products found for &quot;{query}&quot;.
             </p>
             <p className="text-xs text-[#666666] mb-5">
-              অনুগ্রহ করে বানান যাচাই করুন অথবা ক্যাটাগরি অনুসারে ব্রাউজ করুন।
+              Please check the spelling or browse all available smartphones and accessories.
             </p>
             <Link
               href="/shop"
               className="inline-block px-5 py-2.5 rounded text-xs font-bold text-white bg-[#EF4A23] hover:bg-[#D53E1B]"
             >
-              সকল পণ্য দেখুন
+              Browse All Products
             </Link>
           </div>
         ) : (

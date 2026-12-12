@@ -3,23 +3,23 @@ import { Truck, ShieldCheck, HeartHandshake, Headphones } from 'lucide-react';
 const features = [
   {
     icon: Truck,
-    title: 'সারাদেশে হোম ডেলিভারি',
-    subtitle: 'ক্যাশ অন ডেলিভারি সুবিধা সহ',
+    title: 'Nationwide Delivery',
+    subtitle: 'Cash on Delivery across Bangladesh',
   },
   {
     icon: ShieldCheck,
-    title: '১০০% অফিশিয়াল পণ্য',
-    subtitle: 'অরিজিনাল ওয়ারেন্টি ও গ্যারান্টি',
+    title: '100% Official Products',
+    subtitle: 'Genuine brand warranty & guarantee',
   },
   {
     icon: HeartHandshake,
-    title: '৭ দিনের সহজ এক্সচেঞ্জ',
-    subtitle: 'ন্যায্য ও স্বচ্ছ রিটার্ন নীতি',
+    title: '7-Day Easy Replacement',
+    subtitle: 'Hassle-free return & exchange policy',
   },
   {
     icon: Headphones,
-    title: 'কাস্টমার সাপোর্ট',
-    subtitle: 'সকাল ৯টা থেকে রাত ১০টা পর্যন্ত',
+    title: 'Customer Support',
+    subtitle: 'Available daily from 9 AM to 10 PM',
   },
 ];
 

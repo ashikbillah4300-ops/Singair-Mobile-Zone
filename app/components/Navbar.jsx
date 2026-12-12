@@ -45,16 +45,17 @@ export default function Navbar() {
   };
 
   const navLinks = [
-    { href: "/", label: "হোম" },
-    { href: "/shop", label: "সকল পণ্য" },
-    { href: "/category/smartphones", label: "স্মার্টফোন" },
-    { href: "/category/feature-phones", label: "বাটন ফোন" },
-    { href: "/category/earbuds-audio", label: "ইয়ারবাডস ও অডিও" },
-    { href: "/category/smartwatches", label: "স্মার্টওয়াচ" },
-    { href: "/category/chargers-cables", label: "চার্জার ও ক্যাবল" },
-    { href: "/category/power-banks", label: "পাওয়ার ব্যাংক" },
-    { href: "/category/phone-cases-glass", label: "কভার ও গ্লাস" },
-    { href: "/category/mobile-accessories", label: "এক্সেসরিজ" },
+    { href: "/", label: "Home" },
+    { href: "/shop", label: "All Products" },
+    { href: "/search?q=Samsung", label: "Samsung" },
+    { href: "/search?q=Honor", label: "Honor" },
+    { href: "/category/smartphones", label: "Smartphones" },
+    { href: "/category/feature-phones", label: "Button Phones" },
+    { href: "/category/earbuds-audio", label: "Earbuds & Audio" },
+    { href: "/category/smartwatches", label: "Smartwatches" },
+    { href: "/category/chargers-cables", label: "Chargers & Cables" },
+    { href: "/category/power-banks", label: "Power Banks" },
+    { href: "/category/phone-cases-glass", label: "Cases & Glass" },
   ];
 
   return (
@@ -75,18 +76,18 @@ export default function Navbar() {
                   Singair Mobile Zone
                 </span>
                 <span className="block text-[10px] text-[#EF4A23] font-semibold tracking-wider uppercase">
-                  সিঙ্গাইর মোবাইল জোন
+                  Official Phone Store
                 </span>
               </div>
             </Link>
 
-            {/* Star Tech Clean White Search Bar */}
+            {/* Clean White Search Bar */}
             <div className="flex-1 max-w-xl">
               <form action="/search" method="GET" className="relative flex items-center">
                 <input
                   type="text"
                   name="q"
-                  placeholder="Search... (iPhone, Samsung, Earbuds, Charger খুঁজুন)"
+                  placeholder="Search Samsung, Honor, iPhone, Earbuds, Charger..."
                   className="w-full h-10 pl-4 pr-11 text-sm rounded bg-white text-[#111111] placeholder-[#666666] focus:outline-none focus:ring-2 focus:ring-[#EF4A23]"
                 />
                 <button
@@ -99,42 +100,38 @@ export default function Navbar() {
               </form>
             </div>
 
-            {/* Star Tech Right Action Items */}
+            {/* Right Action Items */}
             <div className="flex items-center gap-4 lg:gap-5 flex-shrink-0">
-              {/* Offers */}
               <Link href="/shop" className="flex items-center gap-2 group">
                 <Gift className="w-5 h-5 text-[#EF4A23] group-hover:scale-110 transition-transform" />
                 <div className="leading-tight hidden lg:block">
                   <span className="block text-xs font-bold text-white group-hover:text-[#EF4A23] transition-colors">
                     Offers
                   </span>
-                  <span className="block text-[10px] text-gray-400">বিশেষ ছাড়</span>
+                  <span className="block text-[10px] text-gray-400">Latest Deals</span>
                 </div>
               </Link>
 
-              {/* Hot Deals / Categories */}
               <Link href="/categories" className="flex items-center gap-2 group">
                 <Zap className="w-5 h-5 text-[#EF4A23] group-hover:scale-110 transition-transform" />
                 <div className="leading-tight hidden lg:block">
                   <span className="block text-xs font-bold text-white group-hover:text-[#EF4A23] transition-colors">
-                    Collections
+                    Categories
                   </span>
-                  <span className="block text-[10px] text-gray-400">সকল ক্যাটাগরি</span>
+                  <span className="block text-[10px] text-gray-400">Browse All</span>
                 </div>
               </Link>
 
-              {/* Wishlist */}
-              <Link href="/wishlist" className="flex items-center gap-2 group" title="উইশলিস্ট">
+              <Link href="/wishlist" className="flex items-center gap-2 group" title="Wishlist">
                 <Heart className="w-5 h-5 text-[#EF4A23] group-hover:scale-110 transition-transform" />
                 <div className="leading-tight hidden xl:block">
                   <span className="block text-xs font-bold text-white group-hover:text-[#EF4A23] transition-colors">
                     Wishlist
                   </span>
-                  <span className="block text-[10px] text-gray-400">পছন্দের পণ্য</span>
+                  <span className="block text-[10px] text-gray-400">Saved Items</span>
                 </div>
               </Link>
 
-              {/* Account */}
               {!authLoading &&
                 (user ? (
                   <div className="flex items-center gap-2">
@@ -144,13 +141,13 @@ export default function Navbar() {
                         <span className="block text-xs font-bold text-white group-hover:text-[#EF4A23]">
                           {user.name?.split(" ")[0] || "Account"}
                         </span>
-                        <span className="block text-[10px] text-gray-400">প্রোফাইল</span>
+                        <span className="block text-[10px] text-gray-400">My Profile</span>
                       </div>
                     </Link>
                     <button
                       onClick={handleLogout}
                       className="p-1.5 rounded bg-white/10 hover:bg-[#EF4A23] text-white transition-colors"
-                      title="লগআউট"
+                      title="Logout"
                     >
                       <LogOut className="w-3.5 h-3.5" />
                     </button>
@@ -162,16 +159,15 @@ export default function Navbar() {
                       <span className="block text-xs font-bold text-white group-hover:text-[#EF4A23] transition-colors">
                         Account
                       </span>
-                      <span className="block text-[10px] text-gray-400">লগইন / রেজিস্টার</span>
+                      <span className="block text-[10px] text-gray-400">Register or Login</span>
                     </div>
                   </Link>
                 ))}
 
-              {/* Cart */}
               <button
                 onClick={() => setCartOpen(true)}
                 className="relative flex items-center gap-2 group"
-                title="শপিং কার্ট"
+                title="Shopping Cart"
               >
                 <div className="relative">
                   <ShoppingBag className="w-5 h-5 text-[#EF4A23] group-hover:scale-110 transition-transform" />
@@ -183,11 +179,10 @@ export default function Navbar() {
                   <span className="block text-xs font-bold text-white group-hover:text-[#EF4A23] transition-colors">
                     Cart
                   </span>
-                  <span className="block text-[10px] text-gray-400">ব্যাগ দেখুন</span>
+                  <span className="block text-[10px] text-gray-400">View Bag</span>
                 </div>
               </button>
 
-              {/* Star Tech Signature Gradient Action Button */}
               <Link
                 href="/orders"
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded text-xs font-bold text-white shadow-sm transition-all hover:opacity-90"
@@ -196,13 +191,13 @@ export default function Navbar() {
                 }}
               >
                 <PackageCheck className="w-4 h-4" />
-                <span>অর্ডার ট্র্যাক</span>
+                <span>Track Order</span>
               </Link>
             </div>
           </div>
         </div>
 
-        {/* ── Star Tech White Category Navigation Strip ───────────────── */}
+        {/* ── White Category Navigation Strip ───────────────────────── */}
         <nav className="bg-white border-b border-gray-200 shadow-sm">
           <div className="max-w-[1320px] mx-auto px-4">
             <ul className="flex items-center justify-between gap-1 overflow-x-auto no-scrollbar py-2.5">
@@ -221,13 +216,13 @@ export default function Navbar() {
         </nav>
       </header>
 
-      {/* ── Mobile Top Bar (Star Tech Dark Navy) ────────────────────── */}
+      {/* ── Mobile Top Bar ──────────────────────────────────────────── */}
       <div className="md:hidden sticky top-0 z-50 bg-[#081621] text-white shadow-md">
         <div className="flex items-center justify-between px-3 py-2.5">
           <button
             onClick={toggleSidebar}
             className="p-2 rounded hover:bg-white/10 transition-colors"
-            aria-label="ক্যাটাগরি মেনু"
+            aria-label="Category Menu"
           >
             <Menu className="w-5 h-5 text-white" />
           </button>
@@ -270,14 +265,13 @@ export default function Navbar() {
           </div>
         </div>
 
-        {/* Expandable Search */}
         {searchOpen && (
           <div className="px-3 pb-3">
             <form action="/search" method="GET" className="relative flex">
               <input
                 type="text"
                 name="q"
-                placeholder="iPhone, Samsung, Charger, Earbuds খুঁজুন..."
+                placeholder="Search Samsung, Honor, iPhone..."
                 className="w-full h-9 pl-3 pr-16 text-sm rounded bg-white text-[#111111] focus:outline-none"
                 autoFocus
               />
@@ -285,7 +279,7 @@ export default function Navbar() {
                 type="submit"
                 className="absolute right-0 top-0 h-9 px-3 rounded-r text-xs font-bold text-white bg-[#EF4A23]"
               >
-                খুঁজুন
+                Search
               </button>
             </form>
           </div>
@@ -303,7 +297,7 @@ export default function Navbar() {
             className="flex flex-col items-center justify-center flex-1 py-1 text-gray-300 hover:text-[#EF4A23]"
           >
             <Home className="w-5 h-5 mb-0.5" />
-            <span className="text-[10px] font-semibold">হোম</span>
+            <span className="text-[10px] font-semibold">Home</span>
           </Link>
 
           <Link
@@ -311,7 +305,7 @@ export default function Navbar() {
             className="flex flex-col items-center justify-center flex-1 py-1 text-gray-300 hover:text-[#EF4A23]"
           >
             <LayoutGrid className="w-5 h-5 mb-0.5" />
-            <span className="text-[10px] font-semibold">সকল পণ্য</span>
+            <span className="text-[10px] font-semibold">Shop</span>
           </Link>
 
           <div className="flex-1 flex justify-center -mt-6">
@@ -334,7 +328,7 @@ export default function Navbar() {
             className="flex flex-col items-center justify-center flex-1 py-1 text-gray-300 hover:text-[#EF4A23]"
           >
             <Heart className="w-5 h-5 mb-0.5" />
-            <span className="text-[10px] font-semibold">উইশলিস্ট</span>
+            <span className="text-[10px] font-semibold">Wishlist</span>
           </Link>
 
           <Link
@@ -342,12 +336,11 @@ export default function Navbar() {
             className="flex flex-col items-center justify-center flex-1 py-1 text-gray-300 hover:text-[#EF4A23]"
           >
             <User className="w-5 h-5 mb-0.5" />
-            <span className="text-[10px] font-semibold">{user ? "প্রোফাইল" : "লগইন"}</span>
+            <span className="text-[10px] font-semibold">{user ? "Profile" : "Login"}</span>
           </Link>
         </div>
       </div>
 
-      {/* Cart Drawer */}
       <CartDrawer
         key={`cart-${cartCount}`}
         isOpen={cartOpen}

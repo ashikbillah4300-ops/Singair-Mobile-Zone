@@ -1,15 +1,10 @@
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
-import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import ProductCard from '../components/ProductCard';
-import { 
-  Search, SlidersHorizontal, ArrowUpDown, X, Filter, Sparkles, AlertCircle 
-} from 'lucide-react';
+import { Search, SlidersHorizontal, X, Filter } from 'lucide-react';
 import { ISLAMIC_CATEGORIES, ISLAMIC_PRODUCTS } from '@/lib/islamicCatalog';
-
-const UNRELATED_KEYWORDS = [];
 
 export default function ShopPage() {
   const searchParams = useSearchParams();
@@ -44,65 +39,47 @@ export default function ShopPage() {
     if (cat) setSelectedCategory(cat);
   }, [searchParams]);
 
-  // Check if search query is unrelated
-  const isUnrelatedSearch = useMemo(() => {
-    if (!searchQuery) return false;
-    const q = searchQuery.toLowerCase().trim();
-    return UNRELATED_KEYWORDS.some(k => q.includes(k));
-  }, [searchQuery]);
-
-  // Filter & sort logic
   const filteredProducts = useMemo(() => {
-    if (isUnrelatedSearch) return [];
-
     let list = [...products];
 
-    // Category filter
     if (selectedCategory !== 'all') {
-      list = list.filter(p => {
+      list = list.filter((p) => {
         const catSlug = p.category?.slug || p.category;
         return catSlug === selectedCategory;
       });
     }
 
-    // Search filter (Bengali + English)
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase().trim();
-      list = list.filter(p => {
+      list = list.filter((p) => {
         const nameMatch = p.name && p.name.toLowerCase().includes(q);
-        const nameBnMatch = p.nameBn && p.nameBn.includes(q);
+        const nameBnMatch = p.nameBn && p.nameBn.toLowerCase().includes(q);
         const descMatch = p.description && p.description.toLowerCase().includes(q);
-        const descBnMatch = p.descriptionBn && p.descriptionBn.includes(q);
-        const tagMatch = p.tags && p.tags.some(t => t.toLowerCase().includes(q));
-        return nameMatch || nameBnMatch || descMatch || descBnMatch || tagMatch;
+        const tagMatch = p.tags && p.tags.some((t) => t.toLowerCase().includes(q));
+        return nameMatch || nameBnMatch || descMatch || tagMatch;
       });
     }
 
-    // Price filter
-    if (priceFilter === 'under-1000') {
-      list = list.filter(p => (p.sellingPrice || 0) < 1000);
-    } else if (priceFilter === '1000-2500') {
-      list = list.filter(p => (p.sellingPrice || 0) >= 1000 && (p.sellingPrice || 0) <= 2500);
-    } else if (priceFilter === 'above-2500') {
-      list = list.filter(p => (p.sellingPrice || 0) > 2500);
+    if (priceFilter === 'under-5000') {
+      list = list.filter((p) => (p.sellingPrice || 0) < 5000);
+    } else if (priceFilter === '5000-50000') {
+      list = list.filter((p) => (p.sellingPrice || 0) >= 5000 && (p.sellingPrice || 0) <= 50000);
+    } else if (priceFilter === 'above-50000') {
+      list = list.filter((p) => (p.sellingPrice || 0) > 50000);
     }
 
-    // Stock availability filter
     if (stockOnly) {
-      list = list.filter(p => (p.stockQuantity || 10) > 0 && p.stockStatus !== 'out_of_stock');
+      list = list.filter((p) => (p.stockQuantity || 10) > 0 && p.stockStatus !== 'out_of_stock');
     }
 
-    // Sorting
     if (sortBy === 'price-low') {
       list.sort((a, b) => (a.sellingPrice || 0) - (b.sellingPrice || 0));
     } else if (sortBy === 'price-high') {
       list.sort((a, b) => (b.sellingPrice || 0) - (a.sellingPrice || 0));
-    } else if (sortBy === 'newest') {
-      // Keep default newest order
     }
 
     return list;
-  }, [products, selectedCategory, searchQuery, priceFilter, stockOnly, sortBy, isUnrelatedSearch]);
+  }, [products, selectedCategory, searchQuery, priceFilter, stockOnly, sortBy]);
 
   const resetFilters = () => {
     setSelectedCategory('all');
@@ -113,180 +90,173 @@ export default function ShopPage() {
   };
 
   return (
-    <div className="min-h-screen" style={{ background: '#FAF6F0', color: '#2A211D' }}>
-
+    <div className="min-h-screen bg-[#F2F4F8] text-[#111111]">
       {/* ── Page Header Strip ─────────────────────────────────────── */}
-      <div className="py-8 md:py-12 border-b"
-        style={{ background: '#2B1B16', borderColor: 'rgba(184,149,88,0.25)' }}>
-        <div className="max-w-7xl mx-auto px-4 text-center">
-          <p className="text-xs uppercase tracking-widest font-bold mb-2 text-[#B89558]">
-            Singair Mobile Zone ইসলামিক সংগ্রহ
+      <div className="py-8 md:py-10 bg-[#081621] text-white border-b border-white/10">
+        <div className="max-w-[1320px] mx-auto px-4 text-center">
+          <p className="text-xs uppercase tracking-widest font-bold mb-1.5 text-[#EF4A23]">
+            Singair Mobile Zone Official Catalog
           </p>
-          <h1 className="text-3xl md:text-5xl font-black text-white mb-2" style={{ fontFamily: "'Playfair Display', serif" }}>
-            সকল ইসলামিক পণ্য
+          <h1 className="text-2xl md:text-4xl font-extrabold text-white mb-2">
+            All Smartphones &amp; Accessories
           </h1>
-          <p className="text-xs md:text-sm text-[#E7D7C4] max-w-lg mx-auto">
-            পাঞ্জাবি, আতর, জায়নামাজ, টুপি, তসবিহ ও পবিত্র কুরআনের শতভাগ খাঁটি ও নির্ভরযোগ্য কালেকশন
+          <p className="text-xs md:text-sm text-gray-300 max-w-xl mx-auto">
+            Browse the latest Samsung Galaxy, Honor, Apple iPhone, Earbuds, Smartwatches, Chargers &amp; Power Banks.
           </p>
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 py-8">
-
-        {/* ── Controls Bar: Search, Category Quick Pills & Sort ─────── */}
-        <div className="bg-white rounded-2xl p-4 md:p-5 border border-[#E7DED5] shadow-sm mb-8">
-          <div className="flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
-
-            {/* Search Input */}
+      <div className="max-w-[1320px] mx-auto px-4 py-6">
+        {/* ── Controls Bar ────────────────────────────────────────── */}
+        <div className="bg-white rounded p-4 border border-gray-200 shadow-sm mb-6">
+          <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
             <div className="relative flex-1 max-w-md">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#80736B]" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="বাংলা বা ইংরেজিতে পণ্য খুঁজুন..."
-                className="w-full pl-10 pr-9 py-2.5 text-xs md:text-sm rounded-xl focus:outline-none transition-all"
-                style={{ background: '#F7F1E8', border: '1.5px solid #E7DED5', color: '#2A211D' }}
+                placeholder="Search Samsung, Honor, iPhone, Charger..."
+                className="w-full pl-9 pr-8 py-2 text-xs md:text-sm rounded border border-gray-300 bg-[#F9FAFB] text-[#111111] focus:outline-none focus:border-[#EF4A23]"
               />
               {searchQuery && (
                 <button
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-black"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-black"
                 >
                   <X size={14} />
                 </button>
               )}
             </div>
 
-            {/* Filter Toggle (Mobile) & Sort Selector */}
             <div className="flex items-center gap-3 justify-between md:justify-end">
               <button
                 onClick={() => setMobileFilterOpen(!mobileFilterOpen)}
-                className="md:hidden flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-bold border border-[#E7DED5] bg-[#F7F1E8]"
+                className="md:hidden flex items-center gap-1.5 px-3 py-2 rounded text-xs font-bold border border-gray-300 bg-[#F9FAFB]"
               >
                 <Filter size={14} />
-                <span>ফিল্টার</span>
+                <span>Filters</span>
               </button>
 
               <div className="flex items-center gap-2">
-                <span className="text-xs font-semibold text-[#80736B] hidden sm:inline">সর্ট:</span>
+                <span className="text-xs font-semibold text-gray-500 hidden sm:inline">Sort By:</span>
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
-                  className="px-3 py-2 text-xs md:text-sm rounded-xl border border-[#E7DED5] bg-[#F7F1E8] focus:outline-none font-medium cursor-pointer"
+                  className="px-3 py-2 text-xs md:text-sm rounded border border-gray-300 bg-[#F9FAFB] focus:outline-none font-medium cursor-pointer"
                 >
-                  <option value="newest">নতুন আগমন (Newest)</option>
-                  <option value="price-low">মূল্য: কম থেকে বেশি</option>
-                  <option value="price-high">মূল্য: বেশি থেকে কম</option>
+                  <option value="newest">Default (Newest)</option>
+                  <option value="price-low">Price: Low to High</option>
+                  <option value="price-high">Price: High to Low</option>
                 </select>
               </div>
             </div>
-
           </div>
 
-          {/* Quick Category Pills */}
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pt-4 mt-3 border-t border-[#E7DED5]">
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pt-3 mt-3 border-t border-gray-200">
             <button
               onClick={() => setSelectedCategory('all')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all ${
+              className={`px-3 py-1.5 rounded text-xs font-bold whitespace-nowrap transition-all ${
                 selectedCategory === 'all'
-                  ? 'bg-[#2B1B16] text-white shadow-sm'
-                  : 'bg-[#F7F1E8] text-[#2A211D] hover:bg-[#EFE2D4]'
+                  ? 'bg-[#081621] text-white'
+                  : 'bg-[#F2F4F8] text-[#111111] hover:bg-[#EF4A23] hover:text-white'
               }`}
             >
-              সকল ({products.length})
+              All ({products.length})
             </button>
-            {ISLAMIC_CATEGORIES.slice(0, 6).map((cat) => {
-              const count = products.filter(p => (p.category?.slug || p.category) === cat.slug).length;
+            {ISLAMIC_CATEGORIES.map((cat) => {
+              const count = products.filter(
+                (p) => (p.category?.slug || p.category) === cat.slug
+              ).length;
               return (
                 <button
                   key={cat.slug}
                   onClick={() => setSelectedCategory(cat.slug)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 ${
+                  className={`px-3 py-1.5 rounded text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1 ${
                     selectedCategory === cat.slug
-                      ? 'bg-[#2B1B16] text-white shadow-sm'
-                      : 'bg-[#F7F1E8] text-[#2A211D] hover:bg-[#EFE2D4]'
+                      ? 'bg-[#EF4A23] text-white'
+                      : 'bg-[#F2F4F8] text-[#111111] hover:bg-[#081621] hover:text-white'
                   }`}
                 >
-                  <span>{cat.nameBn}</span>
-                  {count > 0 && <span className="opacity-70 text-[10px]">({count})</span>}
+                  <span>{cat.name}</span>
+                  {count > 0 && <span className="opacity-75 text-[10px]">({count})</span>}
                 </button>
               );
             })}
           </div>
         </div>
 
-        {/* ── Main Layout: Sidebar Filters + Products Grid ───────────── */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 items-start">
-
-          {/* Desktop Left Sidebar Filters */}
-          <aside className="hidden md:block md:col-span-1 bg-white rounded-2xl p-5 border border-[#E7DED5] shadow-sm space-y-6 sticky top-28">
-            <div className="flex items-center justify-between pb-3 border-b border-[#E7DED5]">
-              <h3 className="font-bold text-sm text-[#2B1B16] flex items-center gap-1.5">
-                <SlidersHorizontal size={15} style={{ color: '#B89558' }} />
-                <span>ফিল্টার অপশন</span>
+        {/* ── Main Layout: Sidebar Filters + Products Grid ────────── */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-5 items-start">
+          <aside
+            className={`${
+              mobileFilterOpen ? 'block' : 'hidden'
+            } md:block md:col-span-1 bg-white rounded p-5 border border-gray-200 shadow-sm space-y-5 md:sticky md:top-28`}
+          >
+            <div className="flex items-center justify-between pb-3 border-b border-gray-200">
+              <h3 className="font-bold text-sm text-[#111111] flex items-center gap-1.5">
+                <SlidersHorizontal size={15} className="text-[#EF4A23]" />
+                <span>Filter Options</span>
               </h3>
               {(selectedCategory !== 'all' || priceFilter !== 'all' || stockOnly || searchQuery) && (
                 <button
                   onClick={resetFilters}
-                  className="text-[11px] text-[#B89558] font-bold hover:underline"
+                  className="text-[11px] text-[#EF4A23] font-bold hover:underline"
                 >
-                  রিসেট
+                  Reset
                 </button>
               )}
             </div>
 
-            {/* Categories */}
             <div>
-              <h4 className="text-xs font-bold text-[#80736B] uppercase tracking-wider mb-2.5">
-                ক্যাটাগরি
+              <h4 className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2.5">
+                Category
               </h4>
-              <div className="space-y-1.5 max-h-60 overflow-y-auto pr-1">
+              <div className="space-y-1 max-h-60 overflow-y-auto pr-1">
                 <button
                   onClick={() => setSelectedCategory('all')}
-                  className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs transition-colors ${
+                  className={`w-full text-left px-2.5 py-1.5 rounded text-xs transition-colors ${
                     selectedCategory === 'all'
-                      ? 'font-bold bg-[#F7F1E8] text-[#2B1B16] border-l-2 border-[#B89558]'
-                      : 'text-[#80736B] hover:text-[#2B1B16]'
+                      ? 'font-bold bg-[#FFF1ED] text-[#EF4A23] border-l-2 border-[#EF4A23]'
+                      : 'text-gray-600 hover:text-[#111111]'
                   }`}
                 >
-                  সকল ক্যাটাগরি
+                  All Categories
                 </button>
                 {ISLAMIC_CATEGORIES.map((cat) => (
                   <button
                     key={cat.slug}
                     onClick={() => setSelectedCategory(cat.slug)}
-                    className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs transition-colors truncate block ${
+                    className={`w-full text-left px-2.5 py-1.5 rounded text-xs transition-colors truncate block ${
                       selectedCategory === cat.slug
-                        ? 'font-bold bg-[#F7F1E8] text-[#2B1B16] border-l-2 border-[#B89558]'
-                        : 'text-[#80736B] hover:text-[#2B1B16]'
+                        ? 'font-bold bg-[#FFF1ED] text-[#EF4A23] border-l-2 border-[#EF4A23]'
+                        : 'text-gray-600 hover:text-[#111111]'
                     }`}
                   >
-                    {cat.nameBn}
+                    {cat.name}
                   </button>
                 ))}
               </div>
             </div>
 
-            {/* Price Filter */}
-            <div className="pt-3 border-t border-[#E7DED5]">
-              <h4 className="text-xs font-bold text-[#80736B] uppercase tracking-wider mb-2.5">
-                মূল্য সীমা (৳ BDT)
+            <div className="pt-3 border-t border-gray-200">
+              <h4 className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2.5">
+                Price Range (৳ BDT)
               </h4>
               <div className="space-y-2 text-xs">
                 {[
-                  { id: 'all', label: 'সকল মূল্য' },
-                  { id: 'under-1000', label: '৳১,০০০ এর নিচে' },
-                  { id: '1000-2500', label: '৳১,০০০ – ৳২,৫০০' },
-                  { id: 'above-2500', label: '৳২,৫০০ এর উপরে' },
+                  { id: 'all', label: 'All Prices' },
+                  { id: 'under-5000', label: 'Under ৳5,000' },
+                  { id: '5000-50000', label: '৳5,000 – ৳50,000' },
+                  { id: 'above-50000', label: 'Above ৳50,000' },
                 ].map((p) => (
-                  <label key={p.id} className="flex items-center gap-2 cursor-pointer text-[#2A211D]">
+                  <label key={p.id} className="flex items-center gap-2 cursor-pointer text-[#111111]">
                     <input
                       type="radio"
                       name="priceRange"
                       checked={priceFilter === p.id}
                       onChange={() => setPriceFilter(p.id)}
-                      className="accent-[#B89558]"
+                      className="accent-[#EF4A23]"
                     />
                     <span>{p.label}</span>
                   </label>
@@ -294,81 +264,51 @@ export default function ShopPage() {
               </div>
             </div>
 
-            {/* Stock Availability */}
-            <div className="pt-3 border-t border-[#E7DED5]">
-              <h4 className="text-xs font-bold text-[#80736B] uppercase tracking-wider mb-2.5">
-                স্টক উপস্থিতি
+            <div className="pt-3 border-t border-gray-200">
+              <h4 className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2.5">
+                Availability
               </h4>
-              <label className="flex items-center gap-2 cursor-pointer text-xs text-[#2A211D]">
+              <label className="flex items-center gap-2 cursor-pointer text-xs text-[#111111]">
                 <input
                   type="checkbox"
                   checked={stockOnly}
                   onChange={(e) => setStockOnly(e.target.checked)}
-                  className="accent-[#B89558] rounded"
+                  className="accent-[#EF4A23] rounded"
                 />
-                <span>শুধুমাত্র স্টকে থাকা পণ্য</span>
+                <span>In Stock Only</span>
               </label>
             </div>
           </aside>
 
-          {/* ── Products Grid or Empty / Unrelated State ────────────── */}
           <main className="md:col-span-3">
-
-            {/* Unrelated Search Notice */}
-            {isUnrelatedSearch ? (
-              <div className="bg-white rounded-3xl p-8 md:p-12 text-center border border-[#E7DED5] shadow-sm">
-                <div className="w-16 h-16 rounded-full bg-[#F7F1E8] border border-[#B89558] flex items-center justify-center mx-auto mb-4">
-                  <AlertCircle className="w-8 h-8 text-[#B89558]" />
-                </div>
-                <h3 className="text-xl md:text-2xl font-bold text-[#2B1B16] mb-3">
-                  দুঃখিত, এই পণ্যটি Singair Mobile Zone-এর ইসলামিক পণ্য সংগ্রহে নেই।
-                </h3>
-                <p className="text-xs md:text-sm text-[#80736B] max-w-md mx-auto mb-6 leading-relaxed">
-                  Singair Mobile Zone একটি বিশেষায়িত ইসলামিক লাইফস্টাইল শপ। আমরা শুধুমাত্র পাঞ্জাবি, আতর, টুপি, জায়নামাজ, তসবিহ, পবিত্র কুরআন ও ইসলামিক উপহার সামগ্রী সরবরাহ করি।
-                </p>
-                <div className="flex flex-wrap gap-2 justify-center">
-                  <button
-                    onClick={resetFilters}
-                    className="px-6 py-2.5 rounded-xl font-bold text-xs md:text-sm text-white shadow-md transition-all"
-                    style={{ background: '#2B1B16' }}
-                  >
-                    সকল ইসলামিক পণ্য ব্রাউজ করুন
-                  </button>
-                </div>
-              </div>
-            ) : filteredProducts.length === 0 ? (
-              <div className="bg-white rounded-3xl p-8 md:p-12 text-center border border-[#E7DED5] shadow-sm">
-                <p className="text-gray-500 text-base mb-4">কোনো পণ্য পাওয়া যায়নি।</p>
+            {filteredProducts.length === 0 ? (
+              <div className="bg-white rounded p-8 md:p-12 text-center border border-gray-200 shadow-sm">
+                <p className="text-gray-600 text-base mb-4">No products matched your filters.</p>
                 <button
                   onClick={resetFilters}
-                  className="px-5 py-2.5 rounded-xl text-xs font-bold text-white"
-                  style={{ background: '#2B1B16' }}
+                  className="px-5 py-2.5 rounded text-xs font-bold text-white bg-[#EF4A23] hover:bg-[#D53E1B]"
                 >
-                  ফিল্টার রিসেট করুন
+                  Reset Filters
                 </button>
               </div>
             ) : (
               <>
                 <div className="flex items-center justify-between mb-4 px-1">
-                  <p className="text-xs text-[#80736B]">
-                    মোট <span className="font-bold text-[#2B1B16]">{filteredProducts.length}</span> টি পণ্য পাওয়া গেছে
+                  <p className="text-xs text-gray-600">
+                    Showing <span className="font-bold text-[#111111]">{filteredProducts.length}</span> product(s)
                   </p>
                 </div>
 
-                <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-5">
+                <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-4">
                   {filteredProducts.map((product) => (
                     <ProductCard key={product._id || product.slug} product={product} />
                   ))}
                 </div>
               </>
             )}
-
           </main>
-
         </div>
-
       </div>
-
     </div>
   );
 }

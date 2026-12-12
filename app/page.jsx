@@ -25,34 +25,33 @@ import {
   getBestSellerIslamicProducts,
 } from '@/lib/islamicCatalog';
 
-// ─── Star Tech-Style Featured Category Icon Grid (100% Phone & Accessories) ──
 const featuredCategories = [
-  { nameBn: 'স্মার্টফোন', nameEn: 'Smartphones', slug: 'smartphones', Icon: Smartphone },
-  { nameBn: 'বাটন ফোন', nameEn: 'Feature Phones', slug: 'feature-phones', Icon: Phone },
-  { nameBn: 'ইয়ারবাডস ও অডিও', nameEn: 'Earbuds & Audio', slug: 'earbuds-audio', Icon: Headphones },
-  { nameBn: 'স্মার্টওয়াচ', nameEn: 'Smartwatches', slug: 'smartwatches', Icon: Watch },
-  { nameBn: 'চার্জার ও ক্যাবল', nameEn: 'Chargers', slug: 'chargers-cables', Icon: Zap },
-  { nameBn: 'পাওয়ার ব্যাংক', nameEn: 'Power Banks', slug: 'power-banks', Icon: BatteryCharging },
-  { nameBn: 'কভার ও গ্লাস', nameEn: 'Cases & Glass', slug: 'phone-cases-glass', Icon: Shield },
-  { nameBn: 'এক্সেসরিজ', nameEn: 'Accessories', slug: 'mobile-accessories', Icon: Cpu },
+  { name: 'Smartphones', slug: 'smartphones', Icon: Smartphone },
+  { name: 'Button Phones', slug: 'feature-phones', Icon: Phone },
+  { name: 'Earbuds & Audio', slug: 'earbuds-audio', Icon: Headphones },
+  { name: 'Smartwatches', slug: 'smartwatches', Icon: Watch },
+  { name: 'Chargers & Cables', slug: 'chargers-cables', Icon: Zap },
+  { name: 'Power Banks', slug: 'power-banks', Icon: BatteryCharging },
+  { name: 'Cases & Glass', slug: 'phone-cases-glass', Icon: Shield },
+  { name: 'Accessories', slug: 'mobile-accessories', Icon: Cpu },
 ];
 
 const faqs = [
   {
-    q: 'Singair Mobile Zone-এর সব ফোন কি অফিশিয়াল ও অরিজিনাল?',
-    a: 'হ্যাঁ, আমাদের প্রতিটি স্মার্টফোন, বাটন ফোন ও মোবাইল এক্সেসরিজ শতভাগ অরিজিনাল এবং অফিশিয়াল/ব্র্যান্ড ওয়ারেন্টিযুক্ত।',
+    q: 'Are all Samsung and Honor phones at Singair Mobile Zone 100% original?',
+    a: 'Yes! Every smartphone, button phone, and accessory at Singair Mobile Zone is 100% genuine and comes with official/brand warranty support.',
   },
   {
-    q: 'ডেলিভারি কত দিনের মধ্যে পাওয়া যায়?',
-    a: 'সিঙ্গাইর ও ঢাকা সিটির মধ্যে ২৪ থেকে ৪৮ ঘণ্টার মধ্যে এবং সারাদেশের যেকোনো জেলায় ২ থেকে ৩ কার্যদিবসের মধ্যে হোম ডেলিভারি পৌঁছে দেওয়া হয়।',
+    q: 'How fast is home delivery across Bangladesh?',
+    a: 'We deliver within 24–48 hours inside Singair & Dhaka City, and within 2–3 business days anywhere else in Bangladesh.',
   },
   {
-    q: 'ক্যাশ অন ডেলিভারি (COD) সুবিধা আছে কি?',
-    a: 'হ্যাঁ, সারাদেশে পণ্য হাতে পেয়ে দেখে মূল্য পরিশোধের (Cash on Delivery) নির্ভরযোগ্য সুবিধা রয়েছে। এছাড়াও bKash, Nagad বা কার্ডের মাধ্যমে পেমেন্ট করতে পারবেন।',
+    q: 'Do you offer Cash on Delivery (COD)?',
+    a: 'Yes, Cash on Delivery is available nationwide. You can also pay securely via bKash, Nagad, or Credit/Debit Cards.',
   },
   {
-    q: 'ওয়ারেন্টি বা রিপ্লেসমেন্ট সুবিধা কীভাবে পাওয়া যাবে?',
-    a: 'কোনো পণ্যে ম্যানুফ্যাকচারিং ত্রুটি থাকলে ৭ দিনের মধ্যে সহজ রিপ্লেসমেন্ট এবং ব্র্যান্ড অনুযায়ী অফিশিয়াল ওয়ারেন্টি সেবা পাবেন।',
+    q: 'What is your warranty and replacement policy?',
+    a: 'If any product has a manufacturing defect, we provide a hassle-free 7-day replacement along with official brand warranty coverage.',
   },
 ];
 
@@ -60,8 +59,12 @@ export default function HomePage() {
   const [featuredProducts, setFeaturedProducts] = useState(getFeaturedIslamicProducts(10));
   const [newArrivals, setNewArrivals] = useState(getNewArrivalIslamicProducts(5));
   const [bestSellers, setBestSellers] = useState(getBestSellerIslamicProducts(5));
-  const [flagshipPhones] = useState(
-    ISLAMIC_PRODUCTS.filter((p) => p.category?.slug === 'smartphones')
+  const [samsungHonorFlagships] = useState(
+    ISLAMIC_PRODUCTS.filter(
+      (p) =>
+        p.category?.slug === 'smartphones' &&
+        (p.name.toLowerCase().includes('samsung') || p.name.toLowerCase().includes('honor'))
+    )
   );
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [newsletterStatus, setNewsletterStatus] = useState(null);
@@ -93,13 +96,13 @@ export default function HomePage() {
   const handleNewsletterSubmit = (e) => {
     e.preventDefault();
     if (!newsletterEmail) return;
-    setNewsletterStatus('Singair Mobile Zone নিউজলেটারে সফলভাবে সাবস্ক্রাইব করার জন্য ধন্যবাদ!');
+    setNewsletterStatus('Thank you for subscribing to Singair Mobile Zone updates!');
     setNewsletterEmail('');
   };
 
   return (
     <div className="bg-[#F2F4F8] min-h-screen text-[#111111]">
-      {/* ── Hero Slider + Right Side Boxes + Notice Bar ─────────── */}
+      {/* ── Hero Slider + Quick Finder + Notice Bar ─────────────── */}
       <HeroBanner />
 
       {/* ── 4-Column Features Info Strip ─────────────────────────── */}
@@ -113,7 +116,7 @@ export default function HomePage() {
               Featured Category
             </h2>
             <p className="text-xs md:text-sm text-[#666666] mt-1">
-              আপনার পছন্দের মোবাইল ও এক্সেসরিজ ক্যাটাগরি বেছে নিন!
+              Get your desired phone &amp; accessories from Featured Category!
             </p>
           </div>
 
@@ -128,9 +131,8 @@ export default function HomePage() {
                   <cat.Icon className="w-6 h-6 text-[#081621] group-hover:text-[#EF4A23] transition-colors" />
                 </div>
                 <span className="text-xs md:text-[13px] font-bold text-[#111111] group-hover:text-[#EF4A23] transition-colors leading-snug">
-                  {cat.nameBn}
+                  {cat.name}
                 </span>
-                <span className="text-[10px] text-[#666666] mt-0.5">{cat.nameEn}</span>
               </Link>
             ))}
           </div>
@@ -145,7 +147,7 @@ export default function HomePage() {
               Featured Products
             </h2>
             <p className="text-xs md:text-sm text-[#666666] mt-1">
-              দেখে নিন আমাদের বাছাইকৃত সেরা স্মার্টফোন ও গ্যাজেটসমূহ!
+              Check &amp; Get Your Desired Smartphone or Gadget!
             </p>
           </div>
 
@@ -160,7 +162,7 @@ export default function HomePage() {
               href="/shop"
               className="inline-flex items-center gap-2 px-6 py-2.5 rounded text-xs md:text-sm font-bold bg-[#3749BB] hover:bg-[#081621] text-white transition-colors shadow-sm"
             >
-              <span>সকল পণ্য দেখুন (View All)</span>
+              <span>View All Products</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
@@ -172,13 +174,13 @@ export default function HomePage() {
         <div className="max-w-[1320px] mx-auto px-3 md:px-4">
           <div className="flex items-center justify-between mb-5 pb-2 border-b border-gray-300">
             <h2 className="text-lg md:text-xl font-extrabold text-[#111111]">
-              New Arrivals (নতুন কালেকশন)
+              New Arrivals (Latest Samsung &amp; Honor)
             </h2>
             <Link
               href="/shop"
               className="inline-flex items-center gap-1 text-xs md:text-sm font-bold text-[#3749BB] hover:text-[#EF4A23] transition-colors"
             >
-              <span>আরও দেখুন</span>
+              <span>See More</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
@@ -196,13 +198,13 @@ export default function HomePage() {
         <div className="max-w-[1320px] mx-auto px-3 md:px-4">
           <div className="flex items-center justify-between mb-5 pb-2 border-b border-gray-300">
             <h2 className="text-lg md:text-xl font-extrabold text-[#111111]">
-              Best Sellers (জনপ্রিয় পণ্য)
+              Best Sellers
             </h2>
             <Link
               href="/shop"
               className="inline-flex items-center gap-1 text-xs md:text-sm font-bold text-[#3749BB] hover:text-[#EF4A23] transition-colors"
             >
-              <span>সব দেখুন</span>
+              <span>View All</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
@@ -215,30 +217,30 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ── Flagship Smartphones Highlight Strip ─────────────────── */}
-      {flagshipPhones.length > 0 && (
+      {/* ── Samsung & Honor Flagship Highlight Strip ─────────────── */}
+      {samsungHonorFlagships.length > 0 && (
         <section className="py-10 bg-[#081621] text-white my-4">
           <div className="max-w-[1320px] mx-auto px-3 md:px-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6 gap-3">
               <div>
                 <span className="inline-block px-2.5 py-0.5 rounded text-[11px] font-bold bg-[#EF4A23] text-white mb-2">
-                  FLAGSHIP ZONE
+                  SAMSUNG &amp; HONOR FLAGSHIP ZONE
                 </span>
                 <h2 className="text-xl md:text-2xl font-extrabold text-white">
-                  ফ্ল্যাগশিপ স্মার্টফোন কালেকশন
+                  Latest Samsung Galaxy &amp; Honor 5G Smartphones
                 </h2>
               </div>
               <Link
                 href="/category/smartphones"
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded text-xs font-bold bg-[#EF4A23] hover:bg-[#D53E1B] text-white transition-colors self-start sm:self-auto"
               >
-                <span>সকল স্মার্টফোন</span>
+                <span>All Smartphones</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {flagshipPhones.slice(0, 3).map((product) => (
+              {samsungHonorFlagships.slice(0, 3).map((product) => (
                 <div
                   key={product._id || product.slug}
                   className="bg-[#0F2438] border border-white/10 rounded p-4 flex flex-col justify-between hover:border-[#EF4A23] transition-colors"
@@ -246,16 +248,16 @@ export default function HomePage() {
                   <div className="relative aspect-video rounded overflow-hidden mb-3 bg-white">
                     <img
                       src={product.featuredImage}
-                      alt={product.nameBn}
+                      alt={product.name}
                       className="w-full h-full object-cover"
                     />
                   </div>
                   <div>
                     <h3 className="text-sm md:text-base font-bold text-white mb-1">
-                      {product.nameBn}
+                      {product.name}
                     </h3>
                     <p className="text-xs text-gray-300 line-clamp-2 mb-3">
-                      {product.descriptionBn}
+                      {product.description}
                     </p>
                     <div className="flex items-center justify-between pt-3 border-t border-white/10">
                       <span className="text-lg font-extrabold text-[#EF4A23]">
@@ -276,25 +278,25 @@ export default function HomePage() {
         </section>
       )}
 
-      {/* ── Star Tech-Style Store SEO Info & FAQ Block ───────────── */}
+      {/* ── Store SEO Info & FAQ Block ───────────────────────────── */}
       <section className="py-8">
         <div className="max-w-[1320px] mx-auto px-3 md:px-4 space-y-6">
           <div className="bg-white rounded border border-gray-200 p-6 md:p-8 shadow-sm">
             <h2 className="text-lg md:text-xl font-extrabold text-[#111111] mb-3">
-              Singair Mobile Zone — বাংলাদেশে মোবাইল ফোন ও এক্সেসরিজের বিশ্বস্ত অনলাইন শপ
+              Singair Mobile Zone — Leading Smartphone &amp; Accessories Shop in Bangladesh
             </h2>
             <p className="text-xs md:text-sm text-[#444444] leading-relaxed mb-3">
-              সিঙ্গাইর মোবাইল জোন (Singair Mobile Zone) বাংলাদেশের অন্যতম নির্ভরযোগ্য মোবাইল ফোন ও স্মার্ট গ্যাজেট ই-কমার্স শপ।
-              আমরা সরবরাহ করছি Apple iPhone, Samsung Galaxy, Xiaomi, OnePlus-এর মতো অফিশিয়াল স্মার্টফোন, দীর্ঘস্থায়ী বাটন ফোন, TWS ইয়ারবাডস, স্মার্টওয়াচ, অরিজিনাল ফাস্ট চার্জার, পাওয়ার ব্যাংক, MagSafe কভার ও টেম্পার্ড গ্লাস।
+              Singair Mobile Zone is your trusted online destination for official smartphones and mobile accessories in Bangladesh.
+              Explore the latest Samsung Galaxy S25 Ultra, Z Fold6, Z Flip6, Honor Magic6 Pro, Magic V3, Honor 200 Pro, Apple iPhone 15 Pro Max, along with genuine TWS earbuds, AMOLED smartwatches, GaN fast chargers, power banks, and protective cases.
             </p>
             <p className="text-xs md:text-sm text-[#666666] leading-relaxed">
-              আমাদের প্রতিটি পণ্য শতভাগ অরিজিনাল এবং অফিশিয়াল ওয়ারেন্টিসহ সাশ্রয়ী মূল্যে পাওয়া যায়। ক্যাশ অন ডেলিভারি এবং সারাদেশে দ্রুত হোম ডেলিভারির মাধ্যমে সেরা শপিং অভিজ্ঞতা দেওয়াই আমাদের লক্ষ্য।
+              Every product is 100% authentic with official warranty coverage, transparent pricing, nationwide Cash on Delivery, and fast shipping to your doorstep.
             </p>
           </div>
 
           <div className="bg-white rounded border border-gray-200 p-6 md:p-8 shadow-sm">
             <h3 className="text-base md:text-lg font-extrabold text-[#111111] mb-4">
-              সাধারণ জিজ্ঞাসা (FAQ)
+              Frequently Asked Questions (FAQ)
             </h3>
             <div className="space-y-2.5">
               {faqs.map((faq, idx) => {
@@ -330,10 +332,10 @@ export default function HomePage() {
           <div className="bg-[#0F2438] text-white rounded p-6 md:p-8 flex flex-col md:flex-row items-center justify-between gap-4">
             <div>
               <h3 className="text-base md:text-lg font-extrabold text-white">
-                নতুন ফোন ও স্পেশাল ডিসকাউন্টের আপডেট পান
+                Subscribe for New Phone Launches &amp; Special Deals
               </h3>
               <p className="text-xs text-gray-300 mt-1">
-                আপনার ইমেইল দিয়ে সাবস্ক্রাইব করুন—নতুন স্মার্টফোন ও অফারের খবর সবার আগে জানতে পারবেন।
+                Enter your email to get instant updates on latest Samsung, Honor &amp; gadget offers.
               </p>
             </div>
             <div className="w-full md:w-auto">
@@ -342,7 +344,7 @@ export default function HomePage() {
                   type="email"
                   value={newsletterEmail}
                   onChange={(e) => setNewsletterEmail(e.target.value)}
-                  placeholder="আপনার ইমেইল দিন..."
+                  placeholder="Enter your email address..."
                   required
                   className="flex-1 md:w-64 px-3.5 py-2.5 rounded text-xs md:text-sm bg-white text-[#111111] focus:outline-none"
                 />
@@ -350,7 +352,7 @@ export default function HomePage() {
                   type="submit"
                   className="px-5 py-2.5 rounded text-xs md:text-sm font-bold bg-[#EF4A23] hover:bg-[#D53E1B] text-white transition-colors flex-shrink-0"
                 >
-                  সাবস্ক্রাইব
+                  Subscribe
                 </button>
               </form>
               {newsletterStatus && (
