@@ -4,19 +4,10 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
   ArrowRight,
-  Smartphone,
-  Phone,
-  Headphones,
-  Watch,
-  Zap,
-  BatteryCharging,
-  Shield,
-  Cpu,
   ChevronDown,
   CheckCircle2,
 } from 'lucide-react';
 import HeroBanner from './components/HeroBanner';
-import Features from './components/Features';
 import ProductCard from './components/ProductCard';
 import {
   ISLAMIC_PRODUCTS,
@@ -24,17 +15,6 @@ import {
   getNewArrivalIslamicProducts,
   getBestSellerIslamicProducts,
 } from '@/lib/islamicCatalog';
-
-const featuredCategories = [
-  { name: 'Smartphones', slug: 'smartphones', Icon: Smartphone },
-  { name: 'Button Phones', slug: 'feature-phones', Icon: Phone },
-  { name: 'Earbuds & Audio', slug: 'earbuds-audio', Icon: Headphones },
-  { name: 'Smartwatches', slug: 'smartwatches', Icon: Watch },
-  { name: 'Chargers & Cables', slug: 'chargers-cables', Icon: Zap },
-  { name: 'Power Banks', slug: 'power-banks', Icon: BatteryCharging },
-  { name: 'Cases & Glass', slug: 'phone-cases-glass', Icon: Shield },
-  { name: 'Accessories', slug: 'mobile-accessories', Icon: Cpu },
-];
 
 const faqs = [
   {
@@ -102,42 +82,8 @@ export default function HomePage() {
 
   return (
     <div className="bg-[#F2F4F8] min-h-screen text-[#111111]">
-      {/* ── Hero Slider + Quick Finder + Notice Bar ─────────────── */}
+      {/* ── Hero Slider + Quick Finder ─────────────────────────── */}
       <HeroBanner />
-
-      {/* ── 4-Column Features Info Strip ─────────────────────────── */}
-      <Features />
-
-      {/* ── Star Tech-Style Featured Category Icon Grid ──────────── */}
-      <section className="py-8 md:py-10">
-        <div className="max-w-[1320px] mx-auto px-3 md:px-4">
-          <div className="text-center mb-6">
-            <h2 className="text-xl md:text-2xl font-extrabold text-[#111111]">
-              Featured Category
-            </h2>
-            <p className="text-xs md:text-sm text-[#666666] mt-1">
-              Get your desired phone &amp; accessories from Featured Category!
-            </p>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
-            {featuredCategories.map((cat) => (
-              <Link
-                key={cat.slug}
-                href={`/category/${cat.slug}`}
-                className="group bg-white rounded-xl p-4 flex flex-col items-center justify-center text-center border border-gray-200 shadow-sm hover:border-[#EF4A23] hover:shadow-md transition-all"
-              >
-                <div className="w-12 h-12 rounded-full bg-[#F2F4F8] group-hover:bg-[#FFF1ED] flex items-center justify-center mb-2.5 transition-colors">
-                  <cat.Icon className="w-6 h-6 text-[#081621] group-hover:text-[#EF4A23] transition-colors" />
-                </div>
-                <span className="text-xs md:text-[13px] font-bold text-[#111111] group-hover:text-[#EF4A23] transition-colors leading-snug">
-                  {cat.name}
-                </span>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
 
       {/* ── Featured Products (5-Column Star Tech Grid) ──────────── */}
       <section className="py-6 md:py-10">

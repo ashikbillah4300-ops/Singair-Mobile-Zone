@@ -78,9 +78,8 @@ export default function ProductCard({ product }) {
             {product.category?.name || product.category?.nameBn || 'Mobile & Tech'}
           </span>
           <span
-            className={`text-[10px] font-semibold px-1.5 py-0.5 rounded ${
-              inStock ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-600'
-            }`}
+            className={`text-[10px] font-semibold px-1.5 py-0.5 rounded ${inStock ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-600'
+              }`}
           >
             {inStock ? 'In Stock' : 'Out of Stock'}
           </span>
@@ -117,11 +116,10 @@ export default function ProductCard({ product }) {
             <button
               onClick={handleAddToCart}
               disabled={isAdding || added}
-              className={`w-full text-[11px] md:text-xs font-semibold py-2 rounded transition-colors flex items-center justify-center gap-1 ${
-                added
+              className={`w-full text-[11px] md:text-xs font-semibold py-2 rounded transition-colors flex items-center justify-center gap-1 ${added
                   ? 'bg-green-600 text-white'
                   : 'bg-[#F2F4F8] hover:bg-[#3749BB] text-[#3749BB] hover:text-white'
-              }`}
+                }`}
             >
               {added ? <Check className="w-3.5 h-3.5" /> : <ShoppingCart className="w-3.5 h-3.5" />}
               <span>{isAdding ? '...' : added ? 'Added' : 'Add to Cart'}</span>

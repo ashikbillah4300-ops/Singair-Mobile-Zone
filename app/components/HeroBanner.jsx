@@ -183,17 +183,6 @@ export default function HeroBanner({ autoPlayInterval = 5000 }) {
             </Link>
           </div>
         </div>
-
-        {/* ── Notice Ticker Pill ───────────────────────────────────── */}
-        <div className="mt-4 bg-white rounded-full px-4 py-2.5 shadow-sm border border-gray-200 flex items-center gap-3 overflow-hidden">
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#EF4A23] text-white text-[11px] font-bold flex-shrink-0">
-            <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
-            Notice
-          </span>
-          <p className="text-xs md:text-[13px] font-medium text-[#111111] truncate">
-            Welcome to Singair Mobile Zone! Latest Samsung Galaxy & Honor 5G Smartphones now in stock with fast nationwide Cash on Delivery.
-          </p>
-        </div>
       </div>
     </section>
   );
