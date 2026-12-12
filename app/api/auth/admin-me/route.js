@@ -16,9 +16,10 @@ export async function GET(request) {
     }
     
     // Verify token
+    const secret = process.env.JWT_SECRET || 'singair_mobile_zone_jwt_secret_2026';
     const decoded = jwt.verify(
       token,
-      process.env.JWT_SECRET
+      secret
     );
     
     // Return admin user info

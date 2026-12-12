@@ -23,9 +23,10 @@ export async function POST(request) {
     
     if (isUsernameMatch && isPasswordMatch) {
       // Generate JWT token
+      const secret = process.env.JWT_SECRET || 'singair_mobile_zone_jwt_secret_2026';
       const token = jwt.sign(
         { id: 'admin', username: cleanUsername, role: 'admin' },
-        process.env.JWT_SECRET,
+        secret,
         { expiresIn: process.env.JWT_EXPIRE || '7d' }
       );
       
