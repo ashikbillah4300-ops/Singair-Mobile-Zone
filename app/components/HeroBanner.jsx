@@ -7,30 +7,30 @@ import { ChevronLeft, ChevronRight, Search, ArrowRight, Flame } from 'lucide-rea
 const heroSlides = [
   {
     id: 1,
-    tag: 'Singair Mobile Zone Signature',
-    title: 'প্রিমিয়াম ইসলামিক লাইফস্টাইল\nএখন এক ঠিকানায়',
-    description: 'পাঞ্জাবি থেকে আতর, জায়নামাজ থেকে ইসলামিক উপহার—সবকিছু সেরা মান ও সাশ্রয়ী মূল্যে।',
-    image: 'https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?w=1200&h=600&fit=crop&q=85',
-    link: '/shop',
-    ctaPrimary: 'এখনই শপিং করুন',
+    tag: 'Singair Mobile Zone Official',
+    title: 'অফিশিয়াল স্মার্টফোন ও\nমোবাইল এক্সেসরিজ স্টোর',
+    description: 'Apple, Samsung, Xiaomi, OnePlus সহ সকল ব্র্যান্ডের অফিশিয়াল স্মার্টফোন এখন সেরা দামে।',
+    image: 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=1200&h=600&fit=crop&q=85',
+    link: '/category/smartphones',
+    ctaPrimary: 'স্মার্টফোন দেখুন',
   },
   {
     id: 2,
-    tag: '100% Alcohol-Free Attar',
-    title: 'খাঁটি দেহন আল উদ ও\nঅ্যারাবিয়ান আতর কালেকশন',
-    description: 'ইবাদত ও নামাজের জন্য শতভাগ হালাল ও দীর্ঘস্থায়ী এরাবিয়ান সুগন্ধি।',
-    image: 'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=1200&h=600&fit=crop&q=85',
-    link: '/category/attar',
-    ctaPrimary: 'আতর কালেকশন দেখুন',
+    tag: 'Audio & Smartwatches',
+    title: 'অরিজিনাল ইয়ারবাডস ও\nঅ্যামোলেড স্মার্টওয়াচ',
+    description: 'AirPods Pro, Anker Soundcore, Amazfit সহ সেরা মানের অডিও ও ওয়্যারেবল কালেকশন।',
+    image: 'https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=1200&h=600&fit=crop&q=85',
+    link: '/category/earbuds-audio',
+    ctaPrimary: 'ইয়ারবাডস দেখুন',
   },
   {
     id: 3,
-    tag: 'Prayer Essentials',
-    title: 'তুর্কি ভেলভেট জায়নামাজ\nও জলপাই কাঠের তসবিহ',
-    description: 'আরামদায়ক জায়নামাজ ও হস্তনির্মিত তসবিহ এখন সারাদেশে হোম ডেলিভারিতে।',
-    image: 'https://images.unsplash.com/photo-1609599006353-e629aaabfeae?w=1200&h=600&fit=crop&q=85',
-    link: '/category/prayer-mats',
-    ctaPrimary: 'জায়নামাজ দেখুন',
+    tag: 'Fast Charging & Power',
+    title: 'অরিজিনাল ফাস্ট চার্জার\nও পাওয়ার ব্যাংক কালেকশন',
+    description: 'Anker GaN চার্জার, Xiaomi 50W পাওয়ার ব্যাংক ও MagSafe এক্সেসরিজ সারাদেশে হোম ডেলিভারিতে।',
+    image: 'https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?w=1200&h=600&fit=crop&q=85',
+    link: '/category/chargers-cables',
+    ctaPrimary: 'চার্জার ও পাওয়ার ব্যাংক',
   },
 ];
 
@@ -48,7 +48,7 @@ export default function HeroBanner({ autoPlayInterval = 5000 }) {
     <section className="pt-4 pb-2 bg-[#F2F4F8]">
       <div className="max-w-[1320px] mx-auto px-3 md:px-4">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          {/* ── Main Hero Slider (Star Tech 9/12 or 8/12 Ratio) ─────── */}
+          {/* ── Main Hero Slider ─────────────────────────────────── */}
           <div className="lg:col-span-9 relative h-[230px] sm:h-[340px] md:h-[400px] rounded overflow-hidden group shadow-sm bg-[#081621]">
             {heroSlides.map((banner, i) => (
               <div
@@ -110,7 +110,7 @@ export default function HeroBanner({ autoPlayInterval = 5000 }) {
               <ChevronRight className="w-5 h-5" />
             </button>
 
-            {/* Bottom Bars (Star Tech style) */}
+            {/* Bottom Bars */}
             <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex gap-2">
               {heroSlides.map((_, i) => (
                 <button
@@ -125,23 +125,22 @@ export default function HeroBanner({ autoPlayInterval = 5000 }) {
             </div>
           </div>
 
-          {/* ── Right Side Boxes (Star Tech Compare/Quick Finder + Promo) ── */}
+          {/* ── Right Side Boxes (Quick Phone Finder + Promo) ───────── */}
           <div className="lg:col-span-3 hidden lg:flex flex-col gap-4 h-[400px]">
-            {/* Top Yellow/Cream Quick Product Finder Box */}
             <div className="bg-[#FFE8A1] rounded p-5 flex flex-col justify-between shadow-sm border border-[#F5D67B]">
               <div>
                 <h3 className="text-base font-extrabold text-[#081621] text-center mb-1">
-                  দ্রুত পণ্য খুঁজুন
+                  দ্রুত ফোন খুঁজুন
                 </h3>
                 <p className="text-[11px] text-[#444] text-center mb-3">
-                  আপনার পছন্দের ইসলামিক পণ্য সার্চ করুন
+                  মডেল বা ব্র্যান্ডের নাম লিখে সার্চ করুন
                 </p>
                 <form action="/search" method="GET" className="space-y-2.5">
                   <div className="relative">
                     <input
                       type="text"
                       name="q"
-                      placeholder="পণ্য বা ক্যাটাগরি লিখুন..."
+                      placeholder="iPhone, Samsung, Redmi..."
                       className="w-full h-9 pl-3 pr-8 text-xs rounded bg-white border border-gray-300 text-[#111] focus:outline-none focus:border-[#3749BB]"
                     />
                     <Search className="w-3.5 h-3.5 text-gray-500 absolute right-2.5 top-1/2 -translate-y-1/2" />
@@ -150,20 +149,19 @@ export default function HeroBanner({ autoPlayInterval = 5000 }) {
                     type="submit"
                     className="w-full h-9 rounded text-xs font-bold text-white bg-[#3749BB] hover:bg-[#081621] transition-colors"
                   >
-                    Search Product
+                    Search Phone
                   </button>
                 </form>
               </div>
             </div>
 
-            {/* Bottom Promo Card */}
             <Link
-              href="/category/islamic-gifts"
+              href="/category/smartwatches"
               className="relative flex-1 rounded overflow-hidden group shadow-sm border border-gray-200"
             >
               <img
-                src="https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=600&h=400&fit=crop&q=80"
-                alt="ইসলামিক গিফট বক্স"
+                src="https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=600&h=400&fit=crop&q=80"
+                alt="স্মার্টওয়াচ ও গ্যাজেট"
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
               />
               <div
@@ -178,7 +176,7 @@ export default function HeroBanner({ autoPlayInterval = 5000 }) {
                   <Flame className="w-3 h-3" /> HOT OFFER
                 </span>
                 <h4 className="text-sm font-bold text-white leading-snug">
-                  ইসলামিক গিফট বক্স কালেকশন
+                  স্মার্টওয়াচ ও ইয়ারবাডস কালেকশন
                 </h4>
                 <span className="text-[11px] text-gray-200 mt-0.5 group-hover:text-[#EF4A23] transition-colors">
                   অর্ডার করুন →
@@ -188,14 +186,14 @@ export default function HeroBanner({ autoPlayInterval = 5000 }) {
           </div>
         </div>
 
-        {/* ── Star Tech Notice / Announcement Ticker Pill ────────────── */}
+        {/* ── Notice Ticker Pill ───────────────────────────────────── */}
         <div className="mt-4 bg-white rounded-full px-4 py-2.5 shadow-sm border border-gray-200 flex items-center gap-3 overflow-hidden">
           <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#EF4A23] text-white text-[11px] font-bold flex-shrink-0">
             <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
             Notice
           </span>
           <p className="text-xs md:text-[13px] font-medium text-[#111111] truncate">
-            Singair Mobile Zone-এ স্বাগতম! ঢাকায় ২৪-৪৮ ঘণ্টায় এবং সারাদেশে ২-৩ দিনে ক্যাশ অন ডেলিভারি সুবিধা।
+            Singair Mobile Zone-এ পাচ্ছেন ১০০% অফিশিয়াল ও অরিজিনাল স্মার্টফোন এবং এক্সেসরিজ — সারাদেশে দ্রুত হোম ডেলিভারি!
           </p>
         </div>
       </div>

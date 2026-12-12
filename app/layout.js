@@ -6,17 +6,17 @@ import UserLayoutWrapper from './components/UserLayoutWrapper';
 export const dynamic = 'force-dynamic';
 
 export const metadata = {
-  title: 'Singair Mobile Zone (সিঙ্গাইর মোবাইল জোন) — প্রিমিয়াম ইসলামিক লাইফস্টাইল ও ই-কমার্স',
-  description: 'Singair Mobile Zone-এ স্বাগতম — আপনার পছন্দের প্রিমিয়াম পাঞ্জাবি, অ্যালকোহলমুক্ত আতর, জায়নামাজ, টুপি, তসবিহ, পবিত্র কুরআন ও ইসলামিক উপহারের বিশ্বস্ত অনলাইন ঠিকানা।',
-  keywords: 'Singair Mobile Zone, সিঙ্গাইর মোবাইল জোন, ইসলামিক পণ্য, পাঞ্জাবি, আতর, জায়নামাজ, টুপি, তসবিহ, পবিত্র কুরআন, ইসলামিক উপহার, বাংলাদেশ',
+  title: 'Singair Mobile Zone (সিঙ্গাইর মোবাইল জোন) — স্মার্টফোন ও মোবাইল এক্সেসরিজের বিশ্বস্ত শপ',
+  description: 'Singair Mobile Zone-এ স্বাগতম — অফিশিয়াল স্মার্টফোন, বাটন ফোন, ইয়ারবাডস, স্মার্টওয়াচ, অরিজিনাল ফাস্ট চার্জার, পাওয়ার ব্যাংক ও সকল মোবাইল এক্সেসরিজের বিশ্বস্ত অনলাইন শপ।',
+  keywords: 'Singair Mobile Zone, সিঙ্গাইর মোবাইল জোন, smartphone, iphone, samsung, xiaomi, earbuds, smartwatch, charger, power bank, mobile accessories, বাংলাদেশ',
   viewport: 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0',
   icons: {
     icon: '/singair-mobile-zone-logo.png',
     apple: '/singair-mobile-zone-logo.png',
   },
   openGraph: {
-    title: 'Singair Mobile Zone — আপনার জীবনে ইসলামিক সৌন্দর্যের ছোঁয়া',
-    description: 'পাঞ্জাবি থেকে আতর, জায়নামাজ থেকে ইসলামিক উপহার—আপনার পছন্দের সবকিছু এক ঠিকানায়।',
+    title: 'Singair Mobile Zone — স্মার্টফোন ও মোবাইল এক্সেসরিজের বিশ্বস্ত ঠিকানা',
+    description: 'স্মার্টফোন থেকে চার্জার, ইয়ারবাডস থেকে পাওয়ার ব্যাংক—আপনার পছন্দের সব মোবাইল পণ্য এক ঠিকানায়।',
     type: 'website',
     locale: 'bn_BD',
     images: ['/singair-mobile-zone-logo.png'],

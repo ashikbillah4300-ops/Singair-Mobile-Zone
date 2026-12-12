@@ -47,14 +47,14 @@ export default function Navbar() {
   const navLinks = [
     { href: "/", label: "হোম" },
     { href: "/shop", label: "সকল পণ্য" },
-    { href: "/category/panjabi", label: "পাঞ্জাবি" },
-    { href: "/category/attar", label: "আতর ও সুগন্ধি" },
-    { href: "/category/topi", label: "টুপি" },
-    { href: "/category/prayer-mats", label: "জায়নামাজ" },
-    { href: "/category/tasbih", label: "তসবিহ" },
-    { href: "/category/quran-and-books", label: "কুরআন ও বই" },
-    { href: "/category/islamic-gifts", label: "ইসলামিক উপহার" },
-    { href: "/category/ramadan-and-eid", label: "রমজান ও ঈদ" },
+    { href: "/category/smartphones", label: "স্মার্টফোন" },
+    { href: "/category/feature-phones", label: "বাটন ফোন" },
+    { href: "/category/earbuds-audio", label: "ইয়ারবাডস ও অডিও" },
+    { href: "/category/smartwatches", label: "স্মার্টওয়াচ" },
+    { href: "/category/chargers-cables", label: "চার্জার ও ক্যাবল" },
+    { href: "/category/power-banks", label: "পাওয়ার ব্যাংক" },
+    { href: "/category/phone-cases-glass", label: "কভার ও গ্লাস" },
+    { href: "/category/mobile-accessories", label: "এক্সেসরিজ" },
   ];
 
   return (
@@ -86,7 +86,7 @@ export default function Navbar() {
                 <input
                   type="text"
                   name="q"
-                  placeholder="Search... (পাঞ্জাবি, আতর, জায়নামাজ, কুরআন খুঁজুন)"
+                  placeholder="Search... (iPhone, Samsung, Earbuds, Charger খুঁজুন)"
                   className="w-full h-10 pl-4 pr-11 text-sm rounded bg-white text-[#111111] placeholder-[#666666] focus:outline-none focus:ring-2 focus:ring-[#EF4A23]"
                 />
                 <button
@@ -277,7 +277,7 @@ export default function Navbar() {
               <input
                 type="text"
                 name="q"
-                placeholder="পাঞ্জাবি, আতর, জায়নামাজ খুঁজুন..."
+                placeholder="iPhone, Samsung, Charger, Earbuds খুঁজুন..."
                 className="w-full h-9 pl-3 pr-16 text-sm rounded bg-white text-[#111111] focus:outline-none"
                 autoFocus
               />

@@ -8,8 +8,8 @@ const features = [
   },
   {
     icon: ShieldCheck,
-    title: '১০০% অরিজিনাল পণ্য',
-    subtitle: 'অ্যালকোহলমুক্ত আতর ও সেরা ফেব্রিক',
+    title: '১০০% অফিশিয়াল পণ্য',
+    subtitle: 'অরিজিনাল ওয়ারেন্টি ও গ্যারান্টি',
   },
   {
     icon: HeartHandshake,

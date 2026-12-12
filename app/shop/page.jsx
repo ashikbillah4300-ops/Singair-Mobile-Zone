@@ -9,11 +9,7 @@ import {
 } from 'lucide-react';
 import { ISLAMIC_CATEGORIES, ISLAMIC_PRODUCTS } from '@/lib/islamicCatalog';
 
-const UNRELATED_KEYWORDS = [
-  'iphone', 'samsung', 'mobile', 'phone', 'laptop', 'macbook', 'computer',
-  'tv', 'electronics', 'gaming', 'ps5', 'xbox', 'desk', 'standing desk',
-  'chair', 'sofa', 'table', 'furniture', 'grocery', 'shoe', 'nike', 'adidas'
-];
+const UNRELATED_KEYWORDS = [];
 
 export default function ShopPage() {
   const searchParams = useSearchParams();
