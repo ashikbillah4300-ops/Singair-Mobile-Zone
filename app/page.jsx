@@ -259,9 +259,8 @@ export default function HomePage() {
                       <span>{faq.q}</span>
                       <ChevronDown
                         size={17}
-                        className={`transition-transform flex-shrink-0 text-[#EF4A23] ${
-                          isOpen ? 'rotate-180' : ''
-                        }`}
+                        className={`transition-transform flex-shrink-0 text-[#EF4A23] ${isOpen ? 'rotate-180' : ''
+                          }`}
                       />
                     </button>
                     {isOpen && (

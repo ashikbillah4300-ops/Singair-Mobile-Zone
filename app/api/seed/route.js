@@ -9,15 +9,15 @@ export async function GET() {
     
     // Check if admin already exists
     const existingAdmin = await User.findOne({ email: 'admin@singairmobilezone.com' });
-    const hashedPassword = await bcrypt.hash('yeasin@2008', 10);
+    const hashedPassword = await bcrypt.hash('ashik@2008', 10);
     
     if (existingAdmin) {
       existingAdmin.password = hashedPassword;
-      existingAdmin.name = 'yeasin';
+      existingAdmin.name = 'ashik';
       await existingAdmin.save();
       return NextResponse.json(
         { 
-          message: '✅ Admin credentials updated! Login: yeasin or admin@singairmobilezone.com / pass: yeasin@2008', 
+          message: '✅ Admin credentials updated! Login: ashik or admin@singairmobilezone.com / pass: ashik@2008', 
           email: existingAdmin.email 
         },
         { status: 200 }
@@ -26,7 +26,7 @@ export async function GET() {
     
     // Create admin user
     const adminUser = await User.create({
-      name: 'yeasin',
+      name: 'ashik',
       email: 'admin@singairmobilezone.com',
       password: hashedPassword,
       phone: '+8801234567890',
@@ -37,7 +37,7 @@ export async function GET() {
     
     return NextResponse.json(
       { 
-        message: '✅ Admin created! Login: yeasin or admin@singairmobilezone.com / pass: yeasin@2008',
+        message: '✅ Admin created! Login: ashik or admin@singairmobilezone.com / pass: ashik@2008',
         email: adminUser.email
       },
       { status: 201 }

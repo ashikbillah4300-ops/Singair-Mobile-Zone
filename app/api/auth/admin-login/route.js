@@ -3,8 +3,8 @@ import jwt from 'jsonwebtoken';
 
 // Hardcoded admin credentials
 const ADMIN_CREDENTIALS = {
-  username: 'yeasin',
-  password: 'yeasin@2008'
+  username: 'ashik',
+  password: 'ashik@2008'
 };
 
 export async function POST(request) {
@@ -14,7 +14,7 @@ export async function POST(request) {
     const cleanUsername = (username || '').trim();
     const cleanPassword = (password || '').trim();
     
-    // Check credentials (accepts 'yeasin', 'admin@singairmobilezone.com')
+    // Check credentials (accepts 'ashik', 'admin@singairmobilezone.com')
     const isUsernameMatch = 
       cleanUsername.toLowerCase() === ADMIN_CREDENTIALS.username.toLowerCase() ||
       cleanUsername.toLowerCase() === 'admin@singairmobilezone.com';

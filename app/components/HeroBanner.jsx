@@ -53,9 +53,8 @@ export default function HeroBanner({ autoPlayInterval = 5000 }) {
             {heroSlides.map((banner, i) => (
               <div
                 key={banner.id}
-                className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${
-                  i === currentSlide ? 'opacity-100 z-10' : 'opacity-0 z-0'
-                }`}
+                className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${i === currentSlide ? 'opacity-100 z-10' : 'opacity-0 z-0'
+                  }`}
               >
                 <img
                   src={banner.image}
@@ -114,9 +113,8 @@ export default function HeroBanner({ autoPlayInterval = 5000 }) {
                 <button
                   key={i}
                   onClick={() => setCurrentSlide(i)}
-                  className={`h-1.5 rounded-full transition-all ${
-                    i === currentSlide ? 'w-8 bg-[#EF4A23]' : 'w-3 bg-white/60'
-                  }`}
+                  className={`h-1.5 rounded-full transition-all ${i === currentSlide ? 'w-8 bg-[#EF4A23]' : 'w-3 bg-white/60'
+                    }`}
                   aria-label={`Slide ${i + 1}`}
                 />
               ))}
