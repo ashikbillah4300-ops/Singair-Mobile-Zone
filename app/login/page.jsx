@@ -1,13 +1,45 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '../context/AuthContext';
 import { Eye, EyeOff, LogIn } from 'lucide-react';
 
+const ERROR_MESSAGES = {
+  google_not_configured: 'Google Login is not configured yet. Please add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in Vercel Environment Variables.',
+  google_cancelled: 'Google sign-in was cancelled.',
+  google_auth_failed: 'Google sign-in failed. Please try again.',
+  google_profile_failed: 'Could not retrieve your Google profile email.',
+  account_suspended: 'Your account is suspended or inactive.',
+};
+
+function GoogleIcon() {
+  return (
+    <svg className="w-5 h-5" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill="#4285F4"
+        d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"
+      />
+    </svg>
+  );
+}
+
 export default function LoginPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { login } = useAuth();
   const [formData, setFormData] = useState({
     email: '',
@@ -17,6 +49,13 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
+  useEffect(() => {
+    const errCode = searchParams.get('error');
+    if (errCode && ERROR_MESSAGES[errCode]) {
+      setError(ERROR_MESSAGES[errCode]);
+    }
+  }, [searchParams]);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
@@ -25,9 +64,7 @@ export default function LoginPage() {
     try {
       const response = await fetch('/api/auth/login', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData),
       });
 
@@ -35,7 +72,6 @@ export default function LoginPage() {
 
       if (response.ok) {
         login(data.user);
-        
         if (data.user?.role === 'admin' || data.user?.role === 'moderator') {
           router.push('/admin');
         } else {
@@ -52,30 +88,45 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center py-12 px-4" style={{ background: "#FAF6F0" }}>
+    <div className="min-h-screen flex items-center justify-center py-12 px-4 bg-[#F2F4F8]">
       <div className="max-w-md w-full">
-        <div className="rounded-3xl shadow-xl p-8" style={{ background: "#FFFFFF", border: "1px solid #E7DED5" }}>
-          <div className="text-center mb-8 flex flex-col items-center">
+        <div className="bg-white rounded-xl shadow-md p-8 border border-gray-200">
+          <div className="text-center mb-6 flex flex-col items-center">
             <Link href="/" className="inline-block mb-3">
               <img
                 src="/singair-mobile-zone-logo.png"
                 alt="Singair Mobile Zone"
-                className="w-32 h-auto object-contain"
+                className="w-24 h-auto object-contain"
               />
             </Link>
-            <h1 className="text-xl font-bold mt-1" style={{ color: "#2B211D" }}>Welcome Back!</h1>
-            <p className="text-sm mt-1" style={{ color: "#80736B" }}>Sign in to your account</p>
+            <h1 className="text-xl font-extrabold text-[#081621]">Welcome Back!</h1>
+            <p className="text-sm text-[#666666] mt-1">Sign in to your Singair Mobile Zone account</p>
           </div>
 
           {error && (
-            <div className="mb-4 p-3 border rounded-xl text-sm font-medium" style={{ background: "#FDF2F2", borderColor: "#F87171", color: "#991B1B" }}>
+            <div className="mb-4 p-3 border border-red-300 bg-red-50 text-red-700 rounded text-xs sm:text-sm font-medium">
               {error}
             </div>
           )}
 
+          {/* Continue with Google Button */}
+          <a
+            href="/api/auth/google"
+            className="w-full py-3 px-4 rounded border border-gray-300 bg-white hover:bg-gray-50 text-[#111111] font-semibold text-sm flex items-center justify-center gap-3 shadow-sm transition-colors mb-5"
+          >
+            <GoogleIcon />
+            <span>Continue with Google (Gmail)</span>
+          </a>
+
+          <div className="mb-5 flex items-center gap-4">
+            <div className="flex-1 h-px bg-gray-200"></div>
+            <span className="text-xs uppercase tracking-wider font-semibold text-gray-400">OR</span>
+            <div className="flex-1 h-px bg-gray-200"></div>
+          </div>
+
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-xs font-bold tracking-wider uppercase mb-1" style={{ color: "#3E2723" }}>
+              <label className="block text-xs font-bold tracking-wider uppercase mb-1 text-[#081621]">
                 Email Address
               </label>
               <input
@@ -83,14 +134,13 @@ export default function LoginPage() {
                 required
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                className="w-full px-4 py-3 rounded-xl focus:outline-none transition-all text-sm"
-                style={{ background: "#FAF6F0", border: "1.5px solid #E7DED5", color: "#2B211D" }}
+                className="w-full px-3.5 py-2.5 rounded border border-gray-300 bg-[#F9FAFB] text-[#111111] focus:outline-none focus:border-[#EF4A23] text-sm"
                 placeholder="Enter your email"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold tracking-wider uppercase mb-1" style={{ color: "#3E2723" }}>
+              <label className="block text-xs font-bold tracking-wider uppercase mb-1 text-[#081621]">
                 Password
               </label>
               <div className="relative">
@@ -99,27 +149,25 @@ export default function LoginPage() {
                   required
                   value={formData.password}
                   onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                  className="w-full px-4 py-3 rounded-xl focus:outline-none transition-all text-sm pr-12"
-                  style={{ background: "#FAF6F0", border: "1.5px solid #E7DED5", color: "#2B211D" }}
+                  className="w-full px-3.5 py-2.5 rounded border border-gray-300 bg-[#F9FAFB] text-[#111111] focus:outline-none focus:border-[#EF4A23] text-sm pr-11"
                   placeholder="Enter your password"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2"
-                  style={{ color: "#80736B" }}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-[#111111]"
                 >
-                  {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
             </div>
 
             <div className="flex items-center justify-between text-xs">
-              <label className="flex items-center gap-2 cursor-pointer" style={{ color: "#80736B" }}>
-                <input type="checkbox" className="accent-[#3E2723] rounded" />
+              <label className="flex items-center gap-2 cursor-pointer text-gray-600">
+                <input type="checkbox" className="accent-[#EF4A23] rounded" />
                 <span>Remember me</span>
               </label>
-              <Link href="/forgot-password" className="font-semibold hover:underline" style={{ color: "#C49A6C" }}>
+              <Link href="/forgot-password" className="font-semibold text-[#3749BB] hover:underline">
                 Forgot password?
               </Link>
             </div>
@@ -127,30 +175,23 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3.5 text-white rounded-xl font-bold flex items-center justify-center gap-2 shadow-md transition-all active:scale-[0.99] disabled:opacity-50"
-              style={{ background: "#3E2723" }}
+              className="w-full py-3 bg-[#EF4A23] hover:bg-[#D53E1B] text-white rounded font-bold text-sm flex items-center justify-center gap-2 shadow transition-colors disabled:opacity-50"
             >
               {loading ? (
                 'Signing in...'
               ) : (
                 <>
-                  <LogIn className="w-5 h-5" />
-                  Sign In
+                  <LogIn className="w-4 h-4" />
+                  <span>Sign In</span>
                 </>
               )}
             </button>
           </form>
 
-          <div className="mt-6 flex items-center gap-4">
-            <div className="flex-1 h-px" style={{ background: "#E7DED5" }}></div>
-            <span className="text-xs uppercase tracking-wider font-semibold" style={{ color: "#80736B" }}>OR</span>
-            <div className="flex-1 h-px" style={{ background: "#E7DED5" }}></div>
-          </div>
-
-          <p className="mt-6 text-center text-sm" style={{ color: "#80736B" }}>
+          <p className="mt-6 text-center text-sm text-gray-600">
             Don&apos;t have an account?{' '}
-            <Link href="/register" className="font-bold hover:underline" style={{ color: "#C49A6C" }}>
-              Create Account
+            <Link href="/register" className="font-bold text-[#3749BB] hover:underline">
+              Register Now
             </Link>
           </p>
         </div>
