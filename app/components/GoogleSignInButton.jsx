@@ -6,9 +6,9 @@ import { signInWithPopup } from 'firebase/auth';
 import { getFirebaseAuth, isFirebaseConfigured } from '@/lib/firebaseClient';
 import { useAuth } from '../context/AuthContext';
 
-function GoogleIcon() {
+export function GoogleIcon({ className = 'w-5 h-5' }) {
   return (
-    <svg className="w-5 h-5" viewBox="0 0 24 24" aria-hidden="true">
+    <svg className={className} viewBox="0 0 24 24" aria-hidden="true">
       <path
         fill="#4285F4"
         d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"
@@ -29,7 +29,12 @@ function GoogleIcon() {
   );
 }
 
-export default function GoogleSignInButton({ onError }) {
+export default function GoogleSignInButton({
+  onError,
+  label = 'Continue with Google (Gmail)',
+  compact = false,
+  className = '',
+}) {
   const router = useRouter();
   const { login } = useAuth();
   const [loading, setLoading] = useState(false);
@@ -37,7 +42,6 @@ export default function GoogleSignInButton({ onError }) {
   const handleGoogleLogin = async () => {
     if (onError) onError('');
 
-    // Use Firebase Auth popup if Firebase Web config is set; otherwise fallback to Google OAuth route
     if (!isFirebaseConfigured()) {
       window.location.href = '/api/auth/google';
       return;
@@ -57,38 +61,57 @@ export default function GoogleSignInButton({ onError }) {
 
       const data = await res.json();
       if (!res.ok) {
-        if (onError) onError(data.error || 'Google sign-in failed.');
+        const msg = data.error || 'Google sign-in failed.';
+        if (onError) onError(msg);
+        else alert(msg);
         return;
       }
 
       login(data.user);
       router.push('/');
     } catch (err) {
+      let msg = err?.message || 'Google sign-in failed. Please try again.';
       if (err?.code === 'auth/popup-closed-by-user') {
-        if (onError) onError('Google sign-in popup was closed.');
+        msg = 'Google sign-in popup was closed.';
       } else if (err?.code === 'auth/unauthorized-domain') {
-        if (onError) {
-          onError(
-            'This domain is not authorized in Firebase. Add your domain in Firebase Console → Authentication → Settings → Authorized domains.'
-          );
-        }
-      } else {
-        if (onError) onError(err?.message || 'Google sign-in failed. Please try again.');
+        msg = 'Domain not authorized in Firebase Console (Authentication → Settings → Authorized domains).';
       }
+      if (onError) onError(msg);
+      else if (err?.code !== 'auth/popup-closed-by-user') alert(msg);
     } finally {
       setLoading(false);
     }
   };
+
+  if (compact) {
+    return (
+      <button
+        type="button"
+        onClick={handleGoogleLogin}
+        disabled={loading}
+        className={
+          className ||
+          'inline-flex items-center gap-2 px-4 py-2 rounded bg-white hover:bg-gray-100 text-[#111111] font-bold text-xs shadow-sm transition-colors disabled:opacity-60 whitespace-nowrap'
+        }
+      >
+        <GoogleIcon className="w-4 h-4" />
+        <span>{loading ? 'Signing in...' : label}</span>
+      </button>
+    );
+  }
 
   return (
     <button
       type="button"
       onClick={handleGoogleLogin}
       disabled={loading}
-      className="w-full py-3 px-4 rounded border border-gray-300 bg-white hover:bg-gray-50 text-[#111111] font-semibold text-sm flex items-center justify-center gap-3 shadow-sm transition-colors disabled:opacity-60 mb-5"
+      className={
+        className ||
+        'w-full py-3 px-4 rounded border border-gray-300 bg-white hover:bg-gray-50 text-[#111111] font-semibold text-sm flex items-center justify-center gap-3 shadow-sm transition-colors disabled:opacity-60 mb-5'
+      }
     >
-      <GoogleIcon />
-      <span>{loading ? 'Connecting with Google...' : 'Continue with Google (Gmail)'}</span>
+      <GoogleIcon className="w-5 h-5" />
+      <span>{loading ? 'Connecting with Google...' : label}</span>
     </button>
   );
 }

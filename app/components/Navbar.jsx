@@ -6,7 +6,6 @@ import { useCart } from "../context/CartContext";
 import { useAuth } from "../context/AuthContext";
 import {
   ShoppingBag,
-  Heart,
   Search,
   User,
   Menu,
@@ -14,11 +13,9 @@ import {
   LogOut,
   Home,
   LayoutGrid,
-  Gift,
-  Zap,
-  PackageCheck,
 } from "lucide-react";
 import CartDrawer from "./CartDrawer";
+import GoogleSignInButton from "./GoogleSignInButton";
 import { useCategories } from "../context/CategoryContext";
 
 export default function Navbar() {
@@ -100,73 +97,12 @@ export default function Navbar() {
               </form>
             </div>
 
-            {/* Right Action Items */}
-            <div className="flex items-center gap-4 lg:gap-5 flex-shrink-0">
-              <Link href="/shop" className="flex items-center gap-2 group">
-                <Gift className="w-5 h-5 text-[#EF4A23] group-hover:scale-110 transition-transform" />
-                <div className="leading-tight hidden lg:block">
-                  <span className="block text-xs font-bold text-white group-hover:text-[#EF4A23] transition-colors">
-                    Offers
-                  </span>
-                  <span className="block text-[10px] text-gray-400">Latest Deals</span>
-                </div>
-              </Link>
-
-              <Link href="/categories" className="flex items-center gap-2 group">
-                <Zap className="w-5 h-5 text-[#EF4A23] group-hover:scale-110 transition-transform" />
-                <div className="leading-tight hidden lg:block">
-                  <span className="block text-xs font-bold text-white group-hover:text-[#EF4A23] transition-colors">
-                    Categories
-                  </span>
-                  <span className="block text-[10px] text-gray-400">Browse All</span>
-                </div>
-              </Link>
-
-              <Link href="/wishlist" className="flex items-center gap-2 group" title="Wishlist">
-                <Heart className="w-5 h-5 text-[#EF4A23] group-hover:scale-110 transition-transform" />
-                <div className="leading-tight hidden xl:block">
-                  <span className="block text-xs font-bold text-white group-hover:text-[#EF4A23] transition-colors">
-                    Wishlist
-                  </span>
-                  <span className="block text-[10px] text-gray-400">Saved Items</span>
-                </div>
-              </Link>
-
-              {!authLoading &&
-                (user ? (
-                  <div className="flex items-center gap-2">
-                    <Link href="/profile" className="flex items-center gap-2 group">
-                      <User className="w-5 h-5 text-[#EF4A23]" />
-                      <div className="leading-tight">
-                        <span className="block text-xs font-bold text-white group-hover:text-[#EF4A23]">
-                          {user.name?.split(" ")[0] || "Account"}
-                        </span>
-                        <span className="block text-[10px] text-gray-400">My Profile</span>
-                      </div>
-                    </Link>
-                    <button
-                      onClick={handleLogout}
-                      className="p-1.5 rounded bg-white/10 hover:bg-[#EF4A23] text-white transition-colors"
-                      title="Logout"
-                    >
-                      <LogOut className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                ) : (
-                  <Link href="/login" className="flex items-center gap-2 group">
-                    <User className="w-5 h-5 text-[#EF4A23]" />
-                    <div className="leading-tight">
-                      <span className="block text-xs font-bold text-white group-hover:text-[#EF4A23] transition-colors">
-                        Account
-                      </span>
-                      <span className="block text-[10px] text-gray-400">Register or Login</span>
-                    </div>
-                  </Link>
-                ))}
-
+            {/* Right Action Items: Only Google Login + Cart */}
+            <div className="flex items-center gap-4 flex-shrink-0">
+              {/* Cart */}
               <button
                 onClick={() => setCartOpen(true)}
-                className="relative flex items-center gap-2 group"
+                className="relative flex items-center gap-2 px-3 py-2 rounded hover:bg-white/10 transition-colors group"
                 title="Shopping Cart"
               >
                 <div className="relative">
@@ -175,7 +111,7 @@ export default function Navbar() {
                     {cartCount}
                   </span>
                 </div>
-                <div className="leading-tight hidden lg:block text-left">
+                <div className="leading-tight text-left">
                   <span className="block text-xs font-bold text-white group-hover:text-[#EF4A23] transition-colors">
                     Cart
                   </span>
@@ -183,16 +119,38 @@ export default function Navbar() {
                 </div>
               </button>
 
-              <Link
-                href="/orders"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded text-xs font-bold text-white shadow-sm transition-all hover:opacity-90"
-                style={{
-                  background: "linear-gradient(90deg, #3749BB 0%, #0E7490 50%, #EF4A23 100%)",
-                }}
-              >
-                <PackageCheck className="w-4 h-4" />
-                <span>Track Order</span>
-              </Link>
+              {/* Google Login / Logged-In User */}
+              {!authLoading &&
+                (user ? (
+                  <div className="flex items-center gap-2">
+                    <Link
+                      href="/profile"
+                      className="flex items-center gap-2 px-3 py-1.5 rounded bg-white/10 hover:bg-white/20 transition-colors"
+                    >
+                      {user.avatar ? (
+                        <img
+                          src={user.avatar}
+                          alt={user.name || "User"}
+                          className="w-6 h-6 rounded-full object-cover border border-[#EF4A23]"
+                        />
+                      ) : (
+                        <User className="w-4 h-4 text-[#EF4A23]" />
+                      )}
+                      <span className="text-xs font-bold text-white whitespace-nowrap">
+                        {user.name?.split(" ")[0] || "Account"}
+                      </span>
+                    </Link>
+                    <button
+                      onClick={handleLogout}
+                      className="p-2 rounded bg-white/10 hover:bg-[#EF4A23] text-white transition-colors"
+                      title="Logout"
+                    >
+                      <LogOut className="w-4 h-4" />
+                    </button>
+                  </div>
+                ) : (
+                  <GoogleSignInButton compact label="Google Login" />
+                ))}
             </div>
           </div>
         </div>
@@ -238,7 +196,7 @@ export default function Navbar() {
             </span>
           </Link>
 
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1.5">
             <button
               onClick={() => setSearchOpen(!searchOpen)}
               className="p-2 rounded hover:bg-white/10 transition-colors"
@@ -324,19 +282,11 @@ export default function Navbar() {
           </div>
 
           <Link
-            href="/wishlist"
-            className="flex flex-col items-center justify-center flex-1 py-1 text-gray-300 hover:text-[#EF4A23]"
-          >
-            <Heart className="w-5 h-5 mb-0.5" />
-            <span className="text-[10px] font-semibold">Wishlist</span>
-          </Link>
-
-          <Link
             href={user ? "/profile" : "/login"}
             className="flex flex-col items-center justify-center flex-1 py-1 text-gray-300 hover:text-[#EF4A23]"
           >
             <User className="w-5 h-5 mb-0.5" />
-            <span className="text-[10px] font-semibold">{user ? "Profile" : "Login"}</span>
+            <span className="text-[10px] font-semibold">{user ? "Profile" : "Google Login"}</span>
           </Link>
         </div>
       </div>
