@@ -3,6 +3,7 @@ import mongoose from 'mongoose';
 import dbConnect from '@/lib/db';
 import Product from '@/models/Product';
 import { ISLAMIC_PRODUCTS } from '@/lib/islamicCatalog';
+import { resolveCategoryObjectId } from '@/lib/resolveCategory';
 import { 
   markProductAsDeleted, 
   isProductDeleted, 
@@ -89,6 +90,10 @@ export async function PUT(request, { params }) {
     // Try DB update
     try {
       await dbConnect();
+      if (data.category) {
+        data.category = await resolveCategoryObjectId(data.category);
+      }
+
       const isObjectId = mongoose.Types.ObjectId.isValid(idOrSlug);
       const query = isObjectId ? { _id: idOrSlug } : { slug: idOrSlug };
       updatedProduct = await Product.findOneAndUpdate(
@@ -104,9 +109,13 @@ export async function PUT(request, { params }) {
         );
         if (catalogItem) {
           const { _id, ...catalogRest } = catalogItem;
+          const resolvedCatId = await resolveCategoryObjectId(
+            data.category || catalogItem.category
+          );
           const merged = {
             ...catalogRest,
             ...data,
+            category: resolvedCatId,
             slug: data.slug || catalogItem.slug,
             isActive: true,
           };

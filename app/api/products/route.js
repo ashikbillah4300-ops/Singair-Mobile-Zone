@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import dbConnect from '@/lib/db';
 import { Product } from '@/models';
 import { ISLAMIC_PRODUCTS } from '@/lib/islamicCatalog';
+import { resolveCategoryObjectId } from '@/lib/resolveCategory';
 import { 
   getDeletedProductIds, 
   isProductDeleted, 
@@ -166,6 +167,10 @@ export async function POST(request) {
     // Try DB creation
     try {
       await dbConnect();
+      if (data.category) {
+        data.category = await resolveCategoryObjectId(data.category);
+      }
+
       const existingProduct = await Product.findOne({ slug });
       if (existingProduct) {
         return NextResponse.json(
