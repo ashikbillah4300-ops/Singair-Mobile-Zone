@@ -96,8 +96,33 @@ export async function PUT(request, { params }) {
         { ...data, isActive: true },
         { new: true, runValidators: true }
       );
+
+      // If not in DB yet (e.g. built-in catalog item), upsert it into MongoDB
+      if (!updatedProduct) {
+        const catalogItem = ISLAMIC_PRODUCTS.find(
+          (p) => p._id === idOrSlug || p.slug === idOrSlug
+        );
+        if (catalogItem) {
+          const { _id, ...catalogRest } = catalogItem;
+          const merged = {
+            ...catalogRest,
+            ...data,
+            slug: data.slug || catalogItem.slug,
+            isActive: true,
+          };
+          updatedProduct = await Product.findOneAndUpdate(
+            { slug: merged.slug },
+            merged,
+            { upsert: true, new: true }
+          );
+        }
+      }
     } catch (dbErr) {
-      console.warn('DB update product fallback:', dbErr.message);
+      console.error('DB update product error:', dbErr.message);
+      return NextResponse.json(
+        { error: 'Database update failed: ' + dbErr.message },
+        { status: 500 }
+      );
     }
 
     // Also update locally in case DB is offline or product was custom

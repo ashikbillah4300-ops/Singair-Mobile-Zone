@@ -14,13 +14,13 @@ export default function SearchPage() {
   const matchingProducts = !query
     ? []
     : ISLAMIC_PRODUCTS.filter((p) => {
-        const nameMatch = p.name && p.name.toLowerCase().includes(lowerQuery);
-        const nameBnMatch = p.nameBn && p.nameBn.toLowerCase().includes(lowerQuery);
-        const descMatch = p.description && p.description.toLowerCase().includes(lowerQuery);
-        const catMatch = p.category?.name && p.category.name.toLowerCase().includes(lowerQuery);
-        const tagMatch = p.tags && p.tags.some((t) => t.toLowerCase().includes(lowerQuery));
-        return nameMatch || nameBnMatch || descMatch || catMatch || tagMatch;
-      });
+      const nameMatch = p.name && p.name.toLowerCase().includes(lowerQuery);
+      const nameBnMatch = p.nameBn && p.nameBn.toLowerCase().includes(lowerQuery);
+      const descMatch = p.description && p.description.toLowerCase().includes(lowerQuery);
+      const catMatch = p.category?.name && p.category.name.toLowerCase().includes(lowerQuery);
+      const tagMatch = p.tags && p.tags.some((t) => t.toLowerCase().includes(lowerQuery));
+      return nameMatch || nameBnMatch || descMatch || catMatch || tagMatch;
+    });
 
   return (
     <div className="min-h-screen py-8 md:py-10 bg-[#F2F4F8] text-[#111111]">

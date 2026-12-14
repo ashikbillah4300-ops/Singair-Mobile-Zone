@@ -90,7 +90,14 @@ export async function POST(request) {
         { upsert: true, new: true, setDefaultsOnInsert: true }
       );
     } catch (dbErr) {
-      console.warn('DB error while updating site settings (persisted to disk store):', dbErr.message);
+      console.error('DB error while updating site settings:', dbErr.message);
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'Database connection failed: ' + dbErr.message,
+        },
+        { status: 500 }
+      );
     }
 
     return NextResponse.json({
