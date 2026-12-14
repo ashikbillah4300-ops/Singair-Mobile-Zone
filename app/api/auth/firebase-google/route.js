@@ -16,13 +16,9 @@ export async function POST(request) {
       );
     }
 
-    const firebaseApiKey = process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
-    if (!firebaseApiKey) {
-      return NextResponse.json(
-        { error: 'Firebase API key is not configured on the server' },
-        { status: 500 }
-      );
-    }
+    const firebaseApiKey =
+      process.env.NEXT_PUBLIC_FIREBASE_API_KEY ||
+      'AIzaSyACMHLFHOJUAylyyvGk_D6tVaiq4s7fP1w';
 
     // Verify Firebase ID token using Google Identity Toolkit API
     const verifyRes = await fetch(
