@@ -146,10 +146,15 @@ export async function POST(request) {
   try {
     const data = await request.json();
 
-    const slug = data.slug || (data.name || 'product')
+    if (!data.sku || !String(data.sku).trim()) {
+      delete data.sku;
+    }
+
+    const baseSlug = (data.name || 'product')
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/(^-|-$)/g, '');
+    const slug = data.slug || baseSlug || `product-${Date.now()}`;
 
     if (data.regularPrice && data.sellingPrice) {
       data.discountPercent = Math.round(

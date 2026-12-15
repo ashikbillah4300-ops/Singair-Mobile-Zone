@@ -74,7 +74,7 @@ const productSchema = new mongoose.Schema({
   },
   stockStatus: {
     type: String,
-    enum: ['in_stock', 'out_of_stock', 'pre_order'],
+    enum: ['in_stock', 'low_stock', 'out_of_stock', 'pre_order'],
     default: 'in_stock',
   },
   lowStockThreshold: {

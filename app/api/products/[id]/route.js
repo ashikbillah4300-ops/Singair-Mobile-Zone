@@ -69,6 +69,10 @@ export async function PUT(request, { params }) {
     const data = await request.json();
     const idOrSlug = params.id;
 
+    if (!data.sku || !String(data.sku).trim()) {
+      delete data.sku;
+    }
+
     // Calculate discount percentage
     if (data.regularPrice && data.sellingPrice) {
       data.discountPercent = Math.round(
