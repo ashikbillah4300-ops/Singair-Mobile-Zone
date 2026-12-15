@@ -1,55 +1,46 @@
 'use client';
 
 import Link from 'next/link';
-import { Heart, ShoppingBag, ArrowRight } from 'lucide-react';
+import { Heart, ArrowRight } from 'lucide-react';
 
 export default function WishlistPage() {
   return (
-    <div className="min-h-screen py-10 md:py-16" style={{ background: "#FAF6F0", color: "#2A211D" }}>
+    <div className="min-h-screen py-10 md:py-14 bg-[#F2F4F8] text-[#111111]">
       <div className="max-w-4xl mx-auto px-4">
-
-        {/* Breadcrumb */}
-        <div className="flex items-center gap-2 text-xs text-[#80736B] mb-6">
-          <Link href="/" className="hover:text-[#2B1B16]">হোম</Link>
+        <div className="flex items-center gap-2 text-xs text-gray-500 mb-4">
+          <Link href="/" className="hover:text-[#EF4A23]">Home</Link>
           <span>/</span>
-          <span className="text-[#2B1B16] font-semibold">পছন্দের তালিকা (উইশলিস্ট)</span>
+          <span className="text-[#081621] font-semibold">Wishlist</span>
         </div>
 
-        {/* Header Strip */}
-        <div className="rounded-3xl p-6 md:p-8 mb-8 text-white shadow-sm flex items-center justify-between"
-          style={{ background: "#2B1B16", border: "1px solid rgba(184,149,88,0.25)" }}>
+        <div className="rounded p-6 mb-6 bg-[#081621] text-white shadow-sm flex items-center justify-between">
           <div>
-            <h1 className="text-2xl md:text-3xl font-black text-[#F7F1E8]" style={{ fontFamily: "'Playfair Display', serif" }}>
-              আমার পছন্দের তালিকা
-            </h1>
-            <p className="text-xs text-[#E7D7C4] mt-1">
-              পছন্দের ইসলামিক পণ্যগুলো পরবর্তীতে অর্ডার করার জন্য সংরক্ষণ করুন
+            <h1 className="text-2xl md:text-3xl font-extrabold text-white">My Wishlist</h1>
+            <p className="text-xs text-gray-300 mt-1">
+              Save your favorite smartphones &amp; accessories for later
             </p>
           </div>
-          <div className="w-12 h-12 rounded-2xl bg-[#3A251E] border border-[#B89558]/30 flex items-center justify-center">
-            <Heart className="w-6 h-6 text-[#B89558]" />
+          <div className="w-12 h-12 rounded bg-white/10 flex items-center justify-center">
+            <Heart className="w-6 h-6 text-[#EF4A23]" />
           </div>
         </div>
 
-        {/* Empty State */}
-        <div className="bg-white rounded-3xl p-10 md:p-14 text-center border border-[#E7DED5] shadow-sm">
-          <div className="w-16 h-16 rounded-full bg-[#FAF6F0] flex items-center justify-center mx-auto mb-4 border border-[#E7DED5]">
-            <Heart className="w-8 h-8 text-[#80736B]" />
+        <div className="bg-white rounded p-10 md:p-14 text-center border border-gray-200 shadow-sm">
+          <div className="w-16 h-16 rounded-full bg-[#F2F4F8] flex items-center justify-center mx-auto mb-4">
+            <Heart className="w-8 h-8 text-gray-400" />
           </div>
-          <h2 className="text-xl font-bold text-[#2B1B16] mb-2">আপনার পছন্দের তালিকা বর্তমানে খালি</h2>
-          <p className="text-xs md:text-sm text-[#80736B] mb-6">
-            পাঞ্জাবি, আতর, জায়নামাজ বা কুরআনের প্রোডাক্ট কার্ডে হার্ট আইকনে ক্লিক করে সহজেই সংরক্ষণ করুন।
+          <h2 className="text-xl font-bold text-[#081621] mb-2">Your wishlist is currently empty</h2>
+          <p className="text-xs md:text-sm text-gray-500 mb-6">
+            Click the heart icon on any Samsung, Honor, or mobile accessory product card to save it here.
           </p>
           <Link
             href="/shop"
-            className="inline-flex items-center gap-2 px-6 py-3 text-white text-xs md:text-sm font-bold rounded-xl shadow-md transition-all hover:opacity-90"
-            style={{ background: "#2B1B16" }}
+            className="inline-flex items-center gap-2 px-6 py-2.5 text-white text-xs md:text-sm font-bold rounded bg-[#EF4A23] hover:bg-[#D53E1B] transition-colors"
           >
-            <span>পণ্য কেনাকাটা শুরু করুন</span>
+            <span>Start Shopping</span>
             <ArrowRight size={14} />
           </Link>
         </div>
-
       </div>
     </div>
   );

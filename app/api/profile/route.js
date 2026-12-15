@@ -9,9 +9,10 @@ const verifyToken = (request) => {
   if (!token) return null;
   
   try {
+    const secret = process.env.JWT_SECRET || 'singair_mobile_zone_jwt_secret_2026';
     return jwt.verify(
       token,
-      process.env.JWT_SECRET
+      secret
     );
   } catch (error) {
     return null;

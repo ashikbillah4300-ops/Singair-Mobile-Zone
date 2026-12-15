@@ -1,8 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import Link from 'next/link';
-import { Mail, Phone, MapPin, MessageSquare, CheckCircle2, Clock } from 'lucide-react';
+import { Mail, Phone, MapPin, CheckCircle2 } from 'lucide-react';
 import { cleanWhatsAppNumber } from '@/lib/whatsapp';
 
 export default function ContactPage() {
@@ -11,8 +10,8 @@ export default function ContactPage() {
     phone: '+880 1700-000000',
     whatsappNumber: '01700000000',
     email: 'support@singairmobilezone.com',
-    address: 'ঢাকা, বাংলাদেশ',
-    workingHours: 'সকাল ১০টা থেকে রাত ৮টা (শনিবার - বৃহস্পতিবার)',
+    address: 'Singair, Manikganj / Dhaka, Bangladesh',
+    workingHours: '9:00 AM - 10:00 PM (Daily)',
   });
 
   useEffect(() => {
@@ -26,8 +25,8 @@ export default function ContactPage() {
               phone: data.settings.contactPhone || data.settings.whatsappNumber || '+880 1700-000000',
               whatsappNumber: data.settings.whatsappNumber || '01700000000',
               email: data.settings.contactEmail || 'support@singairmobilezone.com',
-              address: data.settings.contactAddress || 'ঢাকা, বাংলাদেশ',
-              workingHours: data.settings.workingHours || 'সকাল ১০টা থেকে রাত ৮টা (শনিবার - বৃহস্পতিবার)',
+              address: data.settings.contactAddress || 'Singair, Manikganj / Dhaka, Bangladesh',
+              workingHours: data.settings.workingHours || '9:00 AM - 10:00 PM (Daily)',
             });
           }
         }
@@ -46,146 +45,116 @@ export default function ContactPage() {
   const phoneLink = `tel:${cleanWhatsAppNumber(contactInfo.phone || contactInfo.whatsappNumber)}`;
 
   return (
-    <div className="min-h-screen py-10 md:py-16" style={{ background: "#FAF6F0", color: "#2A211D" }}>
-      <div className="max-w-6xl mx-auto px-4">
-
-        {/* Hero Header */}
-        <div className="text-center max-w-2xl mx-auto mb-12">
-          <p className="text-xs font-bold uppercase tracking-widest mb-2 text-[#B89558]">
-            আমরা সহায়তায় প্রস্তুত
+    <div className="min-h-screen py-10 md:py-14 bg-[#F2F4F8] text-[#111111]">
+      <div className="max-w-5xl mx-auto px-4">
+        <div className="text-center max-w-2xl mx-auto mb-10">
+          <p className="text-xs font-bold uppercase tracking-widest mb-2 text-[#EF4A23]">
+            We Are Here To Help
           </p>
-          <h1 className="text-3xl md:text-5xl font-black text-[#2B1B16] mb-3" style={{ fontFamily: "'Playfair Display', serif" }}>
-            যোগাযোগ ও কাস্টমার সাপোর্ট
+          <h1 className="text-3xl md:text-4xl font-extrabold text-[#081621] mb-3">
+            Contact &amp; Customer Support
           </h1>
-          <p className="text-xs md:text-sm text-[#80736B] leading-relaxed">
-            অর্ডার, ডেলিভারি, সাইজ পরামর্শ বা ইসলামিক উপহার সংক্রান্ত যেকোনো তথ্যে আমাদের সাথে যোগাযোগ করুন।
+          <p className="text-xs md:text-sm text-gray-600">
+            Reach out to us for smartphone inquiries, order tracking, warranty support, or showroom directions.
           </p>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-8 items-start">
-
-          {/* Contact Details Card */}
-          <div className="bg-white rounded-3xl p-6 md:p-8 border border-[#E7DED5] shadow-sm space-y-6">
-            <h2 className="text-xl font-bold text-[#2B1B16] pb-3 border-b border-[#E7DED5]">
-              যোগাযোগের মাধ্যম
+        <div className="grid md:grid-cols-2 gap-6 items-start">
+          <div className="bg-white rounded p-6 md:p-8 border border-gray-200 shadow-sm space-y-6">
+            <h2 className="text-lg font-bold text-[#081621] pb-3 border-b border-gray-200">
+              Contact Information
             </h2>
 
             <div className="space-y-5">
               <div className="flex items-start gap-4">
-                <div className="p-3 rounded-2xl bg-[#F7F1E8] border border-[#E7DED5] text-[#B89558]">
+                <div className="p-3 rounded bg-[#FFF1ED] text-[#EF4A23]">
                   <Phone className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-xs md:text-sm text-[#2B1B16]">হটলাইন ও হোয়াটসঅ্যাপ</h3>
-                  <a href={phoneLink} className="text-xs text-[#80736B] hover:text-[#B89558] mt-0.5 block font-medium">
+                  <h3 className="font-bold text-xs md:text-sm text-[#081621]">Hotline &amp; WhatsApp</h3>
+                  <a href={phoneLink} className="text-sm text-[#3749BB] hover:underline mt-0.5 block font-semibold">
                     {contactInfo.phone}
                   </a>
-                  <p className="text-[11px] text-[#80736B] mt-0.5">{contactInfo.workingHours}</p>
+                  <p className="text-[11px] text-gray-500 mt-0.5">{contactInfo.workingHours}</p>
                 </div>
               </div>
 
               <div className="flex items-start gap-4">
-                <div className="p-3 rounded-2xl bg-[#F7F1E8] border border-[#E7DED5] text-[#B89558]">
+                <div className="p-3 rounded bg-[#FFF1ED] text-[#EF4A23]">
                   <Mail className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-xs md:text-sm text-[#2B1B16]">ইমেইল সাপোর্ট</h3>
-                  <a href={`mailto:${contactInfo.email}`} className="text-xs text-[#80736B] hover:text-[#B89558] mt-0.5 block font-medium">
+                  <h3 className="font-bold text-xs md:text-sm text-[#081621]">Email Support</h3>
+                  <a href={`mailto:${contactInfo.email}`} className="text-sm text-[#3749BB] hover:underline mt-0.5 block font-semibold">
                     {contactInfo.email}
                   </a>
-                  <p className="text-[11px] text-[#80736B] mt-0.5">২৪ ঘণ্টার মধ্যে উত্তর প্রদান করা হয়</p>
                 </div>
               </div>
 
               <div className="flex items-start gap-4">
-                <div className="p-3 rounded-2xl bg-[#F7F1E8] border border-[#E7DED5] text-[#B89558]">
+                <div className="p-3 rounded bg-[#FFF1ED] text-[#EF4A23]">
                   <MapPin className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-xs md:text-sm text-[#2B1B16]">অফিস ও আউটলেট</h3>
-                  <p className="text-xs text-[#80736B] mt-0.5">{contactInfo.address}</p>
-                  <p className="text-[11px] text-[#80736B] mt-0.5">সারাদেশে হোম ডেলিভারি সার্ভিসের মাধ্যমে পরিচালিত</p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-4">
-                <div className="p-3 rounded-2xl bg-[#F7F1E8] border border-[#E7DED5] text-[#B89558]">
-                  <Clock className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-xs md:text-sm text-[#2B1B16]">ডেলিভারি সময়সূচী</h3>
-                  <p className="text-xs text-[#80736B] mt-0.5">ঢাকায় ২৪-৪৮ ঘণ্টা, ঢাকার বাইরে ২-৩ কার্যদিবস</p>
+                  <h3 className="font-bold text-xs md:text-sm text-[#081621]">Showroom Address</h3>
+                  <p className="text-xs md:text-sm text-gray-600 mt-0.5">{contactInfo.address}</p>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Contact Inquiry Form */}
-          <div className="bg-white rounded-3xl p-6 md:p-8 border border-[#E7DED5] shadow-sm">
-            <h2 className="text-xl font-bold text-[#2B1B16] pb-3 border-b border-[#E7DED5] mb-5">
-              বার্তা পাঠান
+          <div className="bg-white rounded p-6 md:p-8 border border-gray-200 shadow-sm">
+            <h2 className="text-lg font-bold text-[#081621] pb-3 border-b border-gray-200 mb-5">
+              Send Us a Message
             </h2>
 
             {submitted ? (
-              <div className="p-8 text-center space-y-3">
-                <CheckCircle2 className="w-12 h-12 text-[#32805A] mx-auto" />
-                <h3 className="font-bold text-sm text-[#2B1B16]">আপনার বার্তা সফলভাবে পাঠানো হয়েছে!</h3>
-                <p className="text-xs text-[#80736B]">আমাদের সাপোর্ট টিম শীঘ্রই আপনার সাথে যোগাযোগ করবে।</p>
+              <div className="p-6 text-center bg-green-50 border border-green-200 rounded">
+                <CheckCircle2 className="w-10 h-10 text-green-600 mx-auto mb-2" />
+                <p className="font-bold text-sm text-green-800">Message Received!</p>
+                <p className="text-xs text-green-700 mt-1">
+                  Thank you for contacting Singair Mobile Zone. We will reply shortly.
+                </p>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-bold text-[#2B1B16] mb-1">আপনার নাম *</label>
+                  <label className="block text-xs font-bold text-[#081621] mb-1">Your Name *</label>
                   <input
                     type="text"
                     required
-                    placeholder="উদা: মাহফুজুর রহমান"
-                    className="w-full px-4 py-2.5 rounded-xl text-xs md:text-sm border border-[#E7DED5] bg-[#FAF6F0] focus:outline-none"
+                    placeholder="Enter your name"
+                    className="w-full px-3.5 py-2.5 rounded border border-gray-300 bg-[#F9FAFB] text-sm focus:outline-none focus:border-[#EF4A23]"
                   />
                 </div>
-
                 <div>
-                  <label className="block text-xs font-bold text-[#2B1B16] mb-1">মোবাইল নম্বর *</label>
+                  <label className="block text-xs font-bold text-[#081621] mb-1">Phone or Email *</label>
                   <input
-                    type="tel"
+                    type="text"
                     required
-                    placeholder="উদা: 017XXXXXXXX"
-                    className="w-full px-4 py-2.5 rounded-xl text-xs md:text-sm border border-[#E7DED5] bg-[#FAF6F0] focus:outline-none"
+                    placeholder="017XXXXXXXX or email@example.com"
+                    className="w-full px-3.5 py-2.5 rounded border border-gray-300 bg-[#F9FAFB] text-sm focus:outline-none focus:border-[#EF4A23]"
                   />
                 </div>
-
                 <div>
-                  <label className="block text-xs font-bold text-[#2B1B16] mb-1">ইমেইল (ঐচ্ছিক)</label>
-                  <input
-                    type="email"
-                    placeholder="name@example.com"
-                    className="w-full px-4 py-2.5 rounded-xl text-xs md:text-sm border border-[#E7DED5] bg-[#FAF6F0] focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-[#2B1B16] mb-1">আপনার বার্তা বা অনুসন্ধান *</label>
+                  <label className="block text-xs font-bold text-[#081621] mb-1">Message *</label>
                   <textarea
                     rows={4}
                     required
-                    placeholder="পণ্যের সাইজ, আতরের সুবাস বা ডেলিভারি সম্পর্কে বিস্তারিত লিখুন..."
-                    className="w-full px-4 py-2.5 rounded-xl text-xs md:text-sm border border-[#E7DED5] bg-[#FAF6F0] focus:outline-none"
-                  ></textarea>
+                    placeholder="Write your question or inquiry..."
+                    className="w-full px-3.5 py-2.5 rounded border border-gray-300 bg-[#F9FAFB] text-sm focus:outline-none focus:border-[#EF4A23]"
+                  />
                 </div>
-
                 <button
                   type="submit"
-                  className="w-full py-3 text-white rounded-xl font-bold text-xs md:text-sm shadow-md transition-all hover:opacity-90 active:scale-98"
-                  style={{ background: "#2B1B16" }}
+                  className="w-full py-3 rounded font-bold text-sm text-white bg-[#EF4A23] hover:bg-[#D53E1B] transition-colors"
                 >
-                  বার্তা পাঠান
+                  Send Message
                 </button>
               </form>
             )}
           </div>
-
         </div>
-
       </div>
     </div>
   );

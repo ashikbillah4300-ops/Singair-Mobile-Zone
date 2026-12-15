@@ -1,203 +1,171 @@
 'use client';
 
-import { useState } from 'react';
-import { 
-  Database, 
-  Table, 
-  RefreshCw, 
-  Download, 
-  Upload,
-  Trash2,
+import { useState, useEffect } from 'react';
+import {
+  Database,
+  RefreshCw,
+  Download,
   CheckCircle,
-  AlertTriangle,
-  Search,
   Server,
   HardDrive,
-  Clock
 } from 'lucide-react';
 
 export default function DatabasePage() {
-  const [loading, setLoading] = useState(false);
-  const [selectedTable, setSelectedTable] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [seeding, setSeeding] = useState(false);
+  const [seedMessage, setSeedMessage] = useState('');
+  const [data, setData] = useState(null);
 
-  const tables = [
-    { name: 'users', rows: 1250, size: '2.4 MB' },
-    { name: 'products', rows: 580, size: '4.2 MB' },
-    { name: 'categories', rows: 45, size: '156 KB' },
-    { name: 'orders', rows: 3200, size: '8.1 MB' },
-    { name: 'banners', rows: 25, size: '89 KB' },
-    { name: 'contacts', rows: 156, size: '234 KB' },
-  ];
+  useEffect(() => {
+    fetchDbInfo();
+  }, []);
 
-  const handleOptimize = () => {
-    alert('Database optimization started...');
+  const fetchDbInfo = async () => {
+    setLoading(true);
+    try {
+      const res = await fetch('/api/admin/overview', { cache: 'no-store' });
+      if (res.ok) setData(await res.json());
+    } catch (err) {
+      console.error('Database fetch error:', err);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleBackup = () => {
-    alert('Creating database backup...');
+  const handleSeedCatalog = async () => {
+    setSeeding(true);
+    setSeedMessage('');
+    try {
+      const res = await fetch('/api/seed/products', { cache: 'no-store' });
+      const json = await res.json();
+      setSeedMessage(json.message || json.error || 'Done');
+      fetchDbInfo();
+    } catch (err) {
+      setSeedMessage('Failed to seed catalog: ' + err.message);
+    } finally {
+      setSeeding(false);
+    }
   };
 
-  const handleRestore = () => {
-    alert('Restore functionality - select a backup file');
+  const handleDownloadBackup = async () => {
+    try {
+      const res = await fetch('/api/admin/overview?export=backup', { cache: 'no-store' });
+      const json = await res.json();
+      const blob = new Blob([JSON.stringify(json, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `singair-mobile-zone-db-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      alert('Failed to download backup');
+    }
   };
+
+  const sys = data?.system;
+  const storageUsedMb = sys ? (sys.storageSizeBytes / (1024 * 1024)).toFixed(2) : '0.00';
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <div>
           <h1 className="text-2xl font-bold">Database Management</h1>
-          <p className="text-gray-500">Manage your MongoDB database</p>
+          <p className="text-gray-500 text-sm">Real-time MongoDB Atlas collection metrics &amp; seeding</p>
         </div>
         <div className="flex gap-2">
-          <button 
-            onClick={handleBackup}
-            className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2"
+          <button
+            onClick={handleDownloadBackup}
+            className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2 text-sm"
           >
             <Download className="w-4 h-4" />
-            Backup
+            Export JSON
           </button>
-          <button 
-            onClick={handleOptimize}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2"
+          <button
+            onClick={handleSeedCatalog}
+            disabled={seeding}
+            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2 text-sm disabled:opacity-50"
           >
-            <RefreshCw className="w-4 h-4" />
-            Optimize
+            <RefreshCw className={`w-4 h-4 ${seeding ? 'animate-spin' : ''}`} />
+            {seeding ? 'Syncing...' : 'Sync Mobile Catalog to DB'}
           </button>
         </div>
       </div>
 
-      {/* Database Status */}
+      {seedMessage && (
+        <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-xl text-sm text-green-800">
+          {seedMessage}
+        </div>
+      )}
+
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-        <div className="bg-white rounded-xl p-6 shadow-sm">
-          <div className="flex items-center gap-4">
-            <div className="p-3 bg-blue-100 rounded-lg">
-              <Server className="w-6 h-6 text-blue-600" />
-            </div>
-            <div>
-              <p className="text-sm text-gray-500">Database</p>
-              <p className="font-semibold">MongoDB Atlas</p>
-            </div>
-            <CheckCircle className="w-5 h-5 text-green-500 ml-auto" />
+        <div className="bg-white rounded-xl p-6 shadow-sm flex items-center gap-4">
+          <div className="p-3 bg-blue-100 rounded-lg">
+            <Server className="w-6 h-6 text-blue-600" />
+          </div>
+          <div>
+            <p className="text-sm text-gray-500">Database</p>
+            <p className="font-semibold">MongoDB Atlas</p>
+          </div>
+          {sys?.dbConnected && <CheckCircle className="w-5 h-5 text-green-500 ml-auto" />}
+        </div>
+
+        <div className="bg-white rounded-xl p-6 shadow-sm flex items-center gap-4">
+          <div className="p-3 bg-purple-100 rounded-lg">
+            <HardDrive className="w-6 h-6 text-purple-600" />
+          </div>
+          <div>
+            <p className="text-sm text-gray-500">Storage Used</p>
+            <p className="font-semibold">{storageUsedMb} MB / 512 MB</p>
           </div>
         </div>
 
-        <div className="bg-white rounded-xl p-6 shadow-sm">
-          <div className="flex items-center gap-4">
-            <div className="p-3 bg-purple-100 rounded-lg">
-              <HardDrive className="w-6 h-6 text-purple-600" />
-            </div>
-            <div>
-              <p className="text-sm text-gray-500">Storage Used</p>
-              <p className="font-semibold">15.2 MB / 512 MB</p>
-            </div>
+        <div className="bg-white rounded-xl p-6 shadow-sm flex items-center gap-4">
+          <div className="p-3 bg-green-100 rounded-lg">
+            <Database className="w-6 h-6 text-green-600" />
           </div>
-        </div>
-
-        <div className="bg-white rounded-xl p-6 shadow-sm">
-          <div className="flex items-center gap-4">
-            <div className="p-3 bg-green-100 rounded-lg">
-              <Clock className="w-6 h-6 text-green-600" />
-            </div>
-            <div>
-              <p className="text-sm text-gray-500">Last Backup</p>
-              <p className="font-semibold">2 hours ago</p>
-            </div>
+          <div>
+            <p className="text-sm text-gray-500">Total Documents</p>
+            <p className="font-semibold">{(sys?.objectsCount || 0).toLocaleString()}</p>
           </div>
         </div>
       </div>
 
-      {/* Tables */}
       <div className="bg-white rounded-xl shadow-sm overflow-hidden">
         <div className="p-6 border-b flex items-center justify-between">
-          <h2 className="text-lg font-semibold">Database Tables</h2>
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-            <input
-              type="text"
-              placeholder="Search tables..."
-              className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-          </div>
+          <h2 className="text-lg font-semibold">Live Collections</h2>
+          <button onClick={fetchDbInfo} className="text-sm text-blue-600 hover:underline">
+            Refresh
+          </button>
         </div>
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50">
+        <table className="w-full">
+          <thead className="bg-gray-50">
+            <tr>
+              <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Collection Name</th>
+              <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Document Count</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-200">
+            {loading ? (
               <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase">Table Name</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase">Records</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase">Size</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase">Actions</th>
+                <td colSpan={2} className="px-6 py-8 text-center text-gray-500 text-sm">
+                  Loading collections...
+                </td>
               </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-200">
-              {tables.map((table, index) => (
-                <tr key={index} className="hover:bg-gray-50">
-                  <td className="px-6 py-4">
-                    <div className="flex items-center gap-3">
-                      <Table className="w-5 h-5 text-gray-400" />
-                      <span className="font-medium">{table.name}</span>
-                    </div>
+            ) : (
+              (sys?.collections || []).map((col) => (
+                <tr key={col.name} className="hover:bg-gray-50">
+                  <td className="px-6 py-3 font-mono text-sm font-medium text-gray-900">
+                    {col.name}
                   </td>
-                  <td className="px-6 py-4">{table.rows.toLocaleString()}</td>
-                  <td className="px-6 py-4">{table.size}</td>
-                  <td className="px-6 py-4">
-                    <div className="flex items-center gap-2">
-                      <button className="px-3 py-1 text-sm text-blue-600 hover:bg-blue-50 rounded">
-                        View
-                      </button>
-                      <button className="px-3 py-1 text-sm text-red-600 hover:bg-red-50 rounded">
-                        Clear
-                      </button>
-                    </div>
+                  <td className="px-6 py-3 text-sm font-semibold text-blue-600">
+                    {col.rows.toLocaleString()}
                   </td>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* Quick Actions */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
-        <div className="bg-white rounded-xl p-6 shadow-sm">
-          <h3 className="font-semibold mb-4">Quick Actions</h3>
-          <div className="space-y-2">
-            <button className="w-full px-4 py-2 text-left border border-gray-200 rounded-lg hover:bg-gray-50 flex items-center gap-3">
-              <RefreshCw className="w-5 h-5 text-blue-600" />
-              Clear Cache
-            </button>
-            <button className="w-full px-4 py-2 text-left border border-gray-200 rounded-lg hover:bg-gray-50 flex items-center gap-3">
-              <Database className="w-5 h-5 text-purple-600" />
-              Repair Database
-            </button>
-            <button className="w-full px-4 py-2 text-left border border-gray-200 rounded-lg hover:bg-gray-50 flex items-center gap-3">
-              <Upload className="w-5 h-5 text-green-600" />
-              Restore from Backup
-            </button>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-xl p-6 shadow-sm">
-          <h3 className="font-semibold mb-4">Database Health</h3>
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-gray-600">Index Usage</span>
-              <span className="text-green-600 font-medium">Good</span>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="text-gray-600">Connection Pool</span>
-              <span className="text-green-600 font-medium">Healthy</span>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="text-gray-600">Query Performance</span>
-              <span className="text-green-600 font-medium">Optimal</span>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="text-gray-600">Data Integrity</span>
-              <span className="text-green-600 font-medium">Verified</span>
-            </div>
-          </div>
-        </div>
+              ))
+            )}
+          </tbody>
+        </table>
       </div>
     </div>
   );

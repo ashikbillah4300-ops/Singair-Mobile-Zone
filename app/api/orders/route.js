@@ -2,13 +2,14 @@ import { NextResponse } from 'next/server';
 import dbConnect from '@/lib/db';
 import { Order, User } from '@/models';
 import jwt from 'jsonwebtoken';
+import { resolveProductObjectId } from '@/lib/resolveProduct';
 
 import { getStoredOrders, saveStoredOrder } from '@/lib/orderStore';
 
 export const dynamic = 'force-dynamic';
 
 const verifyToken = (request) => {
-  const secret = process.env.JWT_SECRET;
+  const secret = process.env.JWT_SECRET || 'singair_mobile_zone_jwt_secret_2026';
   
   // 1. Check admin token
   const adminToken = request.cookies.get('adminToken')?.value;
@@ -130,12 +131,26 @@ export async function POST(request) {
             email: 'guest@singairmobilezone.com',
             phone: data.phone || '01700000000',
             password: 'guest_protected_password_hash',
-            role: 'user',
+            role: 'customer',
             status: 'active'
           });
         }
         userId = guestUser._id;
       }
+
+      const resolvedItems = await Promise.all(
+        (data.items || []).map(async (i) => {
+          const prodId = await resolveProductObjectId(i.product);
+          return {
+            product: prodId || userId,
+            productName: i.productName || 'Mobile Product',
+            quantity: i.quantity || 1,
+            unitPrice: i.unitPrice || 0,
+            totalPrice: (i.unitPrice || 0) * (i.quantity || 1),
+            productImage: i.productImage,
+          };
+        })
+      );
 
       orderDoc = await Order.create({
         orderNumber,
@@ -145,14 +160,7 @@ export async function POST(request) {
         shippingAddress: data.address,
         shippingCity: data.district,
         customerNotes: data.notes,
-        items: (data.items || []).map(i => ({
-          product: i.product || userId,
-          productName: i.productName || 'Islamic Product',
-          quantity: i.quantity || 1,
-          unitPrice: i.unitPrice || 0,
-          totalPrice: (i.unitPrice || 0) * (i.quantity || 1),
-          productImage: i.productImage
-        })),
+        items: resolvedItems,
         subtotal: data.subtotal || 0,
         shippingCost: data.shippingCost || 60,
         discountAmount: data.discountAmount || 0,
@@ -162,22 +170,26 @@ export async function POST(request) {
         orderStatus: 'confirmed'
       });
     } catch (dbErr) {
-      console.warn('Database order save fallback:', dbErr.message);
+      console.error('Database order save error:', dbErr.message);
+      return NextResponse.json(
+        { error: 'Failed to save order to database: ' + dbErr.message },
+        { status: 500 }
+      );
     }
 
-    // Always persist locally as well so no order is lost
-    const savedLocalOrder = saveStoredOrder({
+    // Also update local store if writable
+    saveStoredOrder({
       _id: orderDoc?._id || `SMZ-ORD-${Date.now()}`,
       orderNumber,
       total: data.totalAmount || 0,
       totalAmount: data.totalAmount || 0,
-      status: 'pending',
+      status: 'confirmed',
       shippingName: data.name,
       shippingPhone: data.phone,
       shippingAddress: data.address,
       shippingCity: data.district,
       items: (data.items || []).map(i => ({
-        name: i.name || i.productName || 'Islamic Product',
+        name: i.name || i.productName || 'Mobile Product',
         quantity: i.quantity || 1,
         price: i.price || i.unitPrice || 0,
         image: i.image || i.productImage
@@ -188,11 +200,11 @@ export async function POST(request) {
 
     return NextResponse.json({
       success: true,
-      message: 'অর্ডার সফলভাবে নিশ্চিত করা হয়েছে!',
+      message: 'Order placed successfully!',
       order: {
         orderNumber,
         totalAmount: data.totalAmount,
-        id: orderDoc?._id || savedLocalOrder?._id || orderNumber
+        id: orderDoc?._id || orderNumber
       }
     }, { status: 201 });
   } catch (error) {

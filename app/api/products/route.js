@@ -36,7 +36,10 @@ export async function GET(request) {
         query.slug = slug;
       }
       if (category) {
-        query.category = category;
+        const resolvedCatId = await resolveCategoryObjectId(category);
+        if (resolvedCatId) {
+          query.category = resolvedCatId;
+        }
       }
       if (search) {
         query.$or = [
@@ -184,7 +187,11 @@ export async function POST(request) {
         slug,
       });
     } catch (dbErr) {
-      console.warn('DB create product fallback to local store:', dbErr.message);
+      console.error('DB create product error:', dbErr.message);
+      return NextResponse.json(
+        { error: 'Database error while creating product: ' + dbErr.message },
+        { status: 500 }
+      );
     }
 
     // Local fallback or mirror

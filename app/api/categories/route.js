@@ -6,11 +6,6 @@ import { ISLAMIC_CATEGORIES } from '@/lib/islamicCatalog';
 // Force dynamic rendering
 export const dynamic = 'force-dynamic';
 
-const PROHIBITED_KEYWORDS = [
-  'desk', 'standing desk', 'electronic', 'electronics', 'mobile', 'phone', 'laptop',
-  'computer', 'gaming', 'furniture', 'grocery', 'chair', 'table top'
-];
-
 export async function GET(request) {
   try {
     let allCategories = [];
@@ -79,16 +74,6 @@ export async function POST(request) {
   try {
     await dbConnect();
     const data = await request.json();
-
-    // Enforce business scope: Reject unrelated categories
-    const lowerName = (data.name || '').toLowerCase();
-    const isProhibited = PROHIBITED_KEYWORDS.some(kw => lowerName.includes(kw));
-    if (isProhibited) {
-      return NextResponse.json(
-        { error: 'অননুমোদিত ক্যাটাগরি। Singair Mobile Zone শুধুমাত্র ইসলামিক ও মুসলিম লাইফস্টাইল পণ্যের জন্য অনুমোদিত।' },
-        { status: 400 }
-      );
-    }
 
     // Generate slug from name
     const slug = data.slug || data.name

@@ -45,9 +45,13 @@ const userSchema = new mongoose.Schema({
   },
   role: {
     type: String,
-    enum: ['customer', 'admin', 'vendor'],
+    enum: ['customer', 'user', 'admin', 'vendor'],
     default: 'customer'
   },
+  wishlist: [{
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Product'
+  }],
   status: {
     type: String,
     enum: ['active', 'inactive', 'suspended'],
@@ -73,7 +77,7 @@ const userSchema = new mongoose.Schema({
 });
 
 // Password hashing before save
-userSchema.pre('save', async function(next) {
+userSchema.pre('save', async function (next) {
   if (!this.isModified('password') || !this.password) {
     return next();
   }
@@ -83,7 +87,7 @@ userSchema.pre('save', async function(next) {
 });
 
 // Compare password method
-userSchema.methods.comparePassword = async function(candidatePassword) {
+userSchema.methods.comparePassword = async function (candidatePassword) {
   return await bcrypt.compare(candidatePassword, this.password);
 };
 

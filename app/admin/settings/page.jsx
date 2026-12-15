@@ -36,12 +36,12 @@ export default function SettingsPage() {
   const [settings, setSettings] = useState({
     // General
     siteName: 'Singair Mobile Zone',
-    siteDescription: 'প্রিমিয়াম ইসলামিক লাইফস্টাইল ও মুসলিম ফ্যাশন অনলাইন স্টোর',
-    siteUrl: 'https://singairmobilezone.com',
+    siteDescription: 'Official Smartphones & Mobile Accessories Online Store in Bangladesh',
+    siteUrl: 'https://singair-mobile-zone.vercel.app',
     logo: '/singair-mobile-zone-logo.png',
     favicon: '/singair-mobile-zone-logo.png',
     timezone: 'Asia/Dhaka',
-    language: 'bn',
+    language: 'en',
     
     // Store
     currency: 'BDT',
@@ -54,10 +54,10 @@ export default function SettingsPage() {
     // Contact
     contactEmail: 'support@singairmobilezone.com',
     contactPhone: '+880 1700 000000',
-    contactAddress: 'ঢাকা, বাংলাদেশ',
-    workingHours: '10:00 AM - 8:00 PM',
+    contactAddress: 'Singair, Manikganj / Dhaka, Bangladesh',
+    workingHours: '9:00 AM - 10:00 PM',
     whatsappNumber: '01700000000',
-    whatsappMessage: 'আসসালামু আলাইকুম! আমি আপনাদের প্রোডাক্ট ও অর্ডার সম্পর্কে জানতে চাচ্ছি।',
+    whatsappMessage: 'Hello! I want to inquire about a smartphone or accessory order at Singair Mobile Zone.',
     
     // Email
     smtpHost: 'smtp.example.com',

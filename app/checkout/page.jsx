@@ -1,80 +1,120 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
-import { 
-  ShoppingBag, CheckCircle, Truck, ShieldCheck, 
-  ArrowLeft, Tag, Lock, CreditCard, Banknote 
+import {
+  CheckCircle,
+  Truck,
+  ShieldCheck,
+  ArrowLeft,
+  Lock,
+  Banknote,
 } from 'lucide-react';
 
 const BD_DISTRICTS = [
-  'ঢাকা (Dhaka)',
-  'চট্টগ্রাম (Chittagong)',
-  'সিলেট (Sylhet)',
-  'রাজশাহী (Rajshahi)',
-  'খুলনা (Khulna)',
-  'বরিশাল (Barishal)',
-  'রংপুর (Rangpur)',
-  'ময়মনসিংহ (Mymensingh)',
-  'কুমিল্লা (Cumilla)',
-  'গাজীপুর (Gazipur)',
-  'নারায়ণগঞ্জ (Narayanganj)',
-  'বগুড়া (Bogura)',
-  'যশোর (Jashore)',
-  'কক্সবাজার (Cox\'s Bazar)'
+  'Dhaka',
+  'Manikganj (Singair)',
+  'Chattogram',
+  'Sylhet',
+  'Rajshahi',
+  'Khulna',
+  'Barishal',
+  'Rangpur',
+  'Mymensingh',
+  'Cumilla',
+  'Gazipur',
+  'Narayanganj',
+  'Bogura',
+  'Jashore',
+  "Cox's Bazar",
 ];
 
 export default function CheckoutPage() {
-  const router = useRouter();
   const { cart, cartCount, clearCart } = useCart();
   const { user } = useAuth();
 
   const [formData, setFormData] = useState({
-    name: user?.name || '',
-    phone: user?.phone || '',
-    district: 'ঢাকা (Dhaka)',
+    name: '',
+    phone: '',
+    district: 'Dhaka',
     address: '',
     notes: '',
-    paymentMethod: 'cod', // Cash on Delivery
+    paymentMethod: 'cod',
   });
+
+  useEffect(() => {
+    if (user) {
+      setFormData((prev) => ({
+        ...prev,
+        name: prev.name || user.name || '',
+        phone: prev.phone || user.phone || '',
+      }));
+    }
+  }, [user]);
 
   const [couponCode, setCouponCode] = useState('');
   const [discountAmount, setDiscountAmount] = useState(0);
   const [couponMsg, setCouponMsg] = useState('');
+  const [orderError, setOrderError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [orderComplete, setOrderComplete] = useState(null);
 
-  // Delivery fee calculation
   const deliveryFee = useMemo(() => {
-    return formData.district.includes('Dhaka') ? 60 : 120;
+    return formData.district.includes('Dhaka') || formData.district.includes('Manikganj')
+      ? 60
+      : 120;
   }, [formData.district]);
 
   const subtotal = cart?.total || 0;
   const finalTotal = Math.max(0, subtotal + deliveryFee - discountAmount);
 
-  const handleApplyCoupon = (e) => {
+  const handleApplyCoupon = async (e) => {
     e.preventDefault();
-    if (couponCode.toUpperCase() === 'SMZ10') {
-      const disc = Math.round(subtotal * 0.1);
+    const code = couponCode.trim().toUpperCase();
+    if (!code) return;
+
+    setCouponMsg('Checking coupon...');
+    try {
+      const res = await fetch(`/api/coupons?active=true&code=${encodeURIComponent(code)}`);
+      const data = await res.json();
+      const coupon = data?.coupons?.[0];
+
+      if (!coupon) {
+        setDiscountAmount(0);
+        setCouponMsg('Invalid or expired coupon code.');
+        return;
+      }
+
+      if (coupon.minOrderAmount && subtotal < coupon.minOrderAmount) {
+        setDiscountAmount(0);
+        setCouponMsg(`Minimum order amount ৳${coupon.minOrderAmount} required.`);
+        return;
+      }
+
+      let disc =
+        coupon.discountType === 'percentage'
+          ? Math.round((subtotal * coupon.discountValue) / 100)
+          : coupon.discountValue;
+
+      if (coupon.maxDiscountAmount) {
+        disc = Math.min(disc, coupon.maxDiscountAmount);
+      }
+
       setDiscountAmount(disc);
-      setCouponMsg('১০% ছাড় সফলভাবে প্রযোজ্য হয়েছে!');
-    } else if (couponCode.toUpperCase() === 'EIDMUBARAK') {
-      const disc = Math.min(200, Math.round(subtotal * 0.15));
-      setDiscountAmount(disc);
-      setCouponMsg('ঈদ মোবারক স্পেশাল ছাড় প্রযোজ্য হয়েছে!');
-    } else {
-      setCouponMsg('দুঃখিত, কুপন কোডটি সঠিক নয়।');
+      setCouponMsg(`Coupon applied! You saved ৳${disc.toLocaleString()}.`);
+    } catch {
+      setCouponMsg('Could not verify coupon. Please try again.');
     }
   };
 
   const handleSubmitOrder = async (e) => {
     e.preventDefault();
-    if (cart?.items?.length === 0) return;
+    if (!cart?.items?.length) return;
 
     setSubmitting(true);
+    setOrderError('');
     try {
       const orderPayload = {
         name: formData.name,
@@ -83,13 +123,13 @@ export default function CheckoutPage() {
         address: formData.address,
         notes: formData.notes,
         paymentMethod: formData.paymentMethod,
-        items: cart.items.map(i => ({
+        items: cart.items.map((i) => ({
           product: i.product?._id || i.productId,
-          productName: i.product?.nameBn || i.product?.name || 'Islamic Item',
+          productName: i.product?.name || i.product?.nameBn || 'Mobile Product',
           quantity: i.quantity,
           unitPrice: i.product?.sellingPrice || i.product?.price || 0,
           totalPrice: (i.product?.sellingPrice || i.product?.price || 0) * i.quantity,
-          productImage: i.product?.featuredImage || i.product?.images?.[0]
+          productImage: i.product?.featuredImage || i.product?.images?.[0],
         })),
         subtotal,
         shippingCost: deliveryFee,
@@ -100,79 +140,80 @@ export default function CheckoutPage() {
       const res = await fetch('/api/orders', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(orderPayload)
+        body: JSON.stringify(orderPayload),
       });
 
       const data = await res.json();
-      const confirmedOrderNumber = data.order?.orderNumber || `SMZ-${Math.floor(100000 + Math.random() * 900000)}`;
+      if (!res.ok) {
+        setOrderError(data.error || 'Failed to place order. Please try again.');
+        return;
+      }
 
       setOrderComplete({
-        orderNumber: confirmedOrderNumber,
+        orderNumber: data.order?.orderNumber,
         total: finalTotal,
-        paymentMethod: formData.paymentMethod === 'cod' ? 'ক্যাশ অন ডেলিভারি (পণ্য পেয়ে মূল্য পরিশোধ)' : 'অনলাইন পেমেন্ট'
+        paymentMethod:
+          formData.paymentMethod === 'cod' ? 'Cash on Delivery' : 'Online Payment',
       });
 
       clearCart();
     } catch (err) {
-      // Fallback confirmation
-      const fallbackNumber = `SMZ-${Math.floor(100000 + Math.random() * 900000)}`;
-      setOrderComplete({
-        orderNumber: fallbackNumber,
-        total: finalTotal,
-        paymentMethod: 'ক্যাশ অন ডেলিভারি'
-      });
-      clearCart();
+      setOrderError('Network error while placing order. Please try again.');
     } finally {
       setSubmitting(false);
     }
   };
 
-  // Order Success Screen
   if (orderComplete) {
     return (
-      <div className="min-h-screen py-12 px-4 flex items-center justify-center" style={{ background: '#FAF6F0' }}>
-        <div className="bg-white rounded-3xl p-8 md:p-12 max-w-lg w-full text-center border border-[#E7DED5] shadow-lg">
-          <div className="w-16 h-16 rounded-full bg-[#E8F5EE] border border-[#32805A] flex items-center justify-center mx-auto mb-5 text-[#32805A]">
+      <div className="min-h-screen py-12 px-4 flex items-center justify-center bg-[#F2F4F8]">
+        <div className="bg-white rounded-xl p-8 md:p-10 max-w-lg w-full text-center border border-gray-200 shadow-md">
+          <div className="w-16 h-16 rounded-full bg-green-50 border border-green-500 flex items-center justify-center mx-auto mb-5 text-green-600">
             <CheckCircle size={36} />
           </div>
-          <span className="text-xs font-bold uppercase tracking-wider text-[#B89558]">
-            শুকরিয়া! আপনার অর্ডার সফল হয়েছে
+          <span className="text-xs font-bold uppercase tracking-wider text-[#EF4A23]">
+            Thank You! Order Confirmed
           </span>
-          <h1 className="text-2xl md:text-3xl font-black text-[#2B1B16] mt-1 mb-3" style={{ fontFamily: "'Playfair Display', serif" }}>
-            জাযাকুমুল্লাহু খায়রান
+          <h1 className="text-2xl md:text-3xl font-extrabold text-[#081621] mt-1 mb-3">
+            Order Placed Successfully
           </h1>
-          <p className="text-xs md:text-sm text-[#80736B] leading-relaxed mb-6">
-            আপনার অর্ডারটি সফলভাবে গৃহীত হয়েছে। আমাদের প্রতিনিধি শীঘ্রই আপনার সাথে ফোনে যোগাযোগ করবেন।
+          <p className="text-xs md:text-sm text-gray-600 leading-relaxed mb-6">
+            Your order has been saved. Our team will contact you shortly to confirm delivery.
           </p>
 
-          <div className="p-4 rounded-2xl bg-[#FAF6F0] border border-[#E7DED5] text-left text-xs space-y-2 mb-6">
+          <div className="p-4 rounded bg-[#F2F4F8] border border-gray-200 text-left text-xs space-y-2 mb-6">
             <div className="flex justify-between">
-              <span className="text-[#80736B]">অর্ডার ট্র্যাকিং নম্বর:</span>
-              <span className="font-bold text-[#2B1B16] font-mono">{orderComplete.orderNumber}</span>
+              <span className="text-gray-500">Order Tracking ID:</span>
+              <span className="font-bold text-[#081621] font-mono">
+                {orderComplete.orderNumber}
+              </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-[#80736B]">সর্বমোট প্রদেয়:</span>
-              <span className="font-black text-[#2B1B16] text-sm">৳{orderComplete.total.toLocaleString()}</span>
+              <span className="text-gray-500">Total Payable:</span>
+              <span className="font-extrabold text-[#EF4A23] text-sm">
+                ৳{orderComplete.total.toLocaleString()}
+              </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-[#80736B]">পেমেন্ট মাধ্যম:</span>
-              <span className="font-semibold text-[#2B1B16]">{orderComplete.paymentMethod}</span>
+              <span className="text-gray-500">Payment Method:</span>
+              <span className="font-semibold text-[#081621]">
+                {orderComplete.paymentMethod}
+              </span>
             </div>
           </div>
 
           <div className="flex flex-col sm:flex-row gap-2">
             <Link
               href="/orders"
-              className="flex-1 py-3 rounded-xl text-xs font-bold text-white transition-all shadow-md"
-              style={{ background: '#2B1B16' }}
+              className="flex-1 py-3 rounded text-xs font-bold text-white bg-[#EF4A23] hover:bg-[#D53E1B] transition-colors"
             >
-              অর্ডার স্ট্যাটাস দেখুন
+              View Order Status
             </Link>
             <Link
               href="/"
-              className="flex-1 py-3 rounded-xl text-xs font-bold border border-[#E7DED5] text-[#2B1B16] bg-white hover:bg-[#F7F1E8]"
+              className="flex-1 py-3 rounded text-xs font-bold border border-gray-300 text-[#081621] bg-white hover:bg-gray-50"
             >
-              হোম পেজে ফিরে যান
+              Back to Home
             </Link>
           </div>
         </div>
@@ -181,170 +222,172 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className="min-h-screen py-8 md:py-12" style={{ background: '#FAF6F0', color: '#2A211D' }}>
-      <div className="max-w-6xl mx-auto px-4">
-
-        {/* ── Breadcrumb & Title ─────────────────────────────────────── */}
-        <div className="flex items-center gap-2 text-xs text-[#80736B] mb-6">
-          <Link href="/cart" className="hover:text-[#2B1B16] flex items-center gap-1">
-            <ArrowLeft size={12} /> কার্ট-এ ফিরে যান
+    <div className="min-h-screen py-8 md:py-10 bg-[#F2F4F8] text-[#111111]">
+      <div className="max-w-[1320px] mx-auto px-4">
+        <div className="flex items-center gap-2 text-xs text-gray-500 mb-4">
+          <Link href="/cart" className="hover:text-[#EF4A23] flex items-center gap-1">
+            <ArrowLeft size={12} /> Back to Cart
           </Link>
           <span>/</span>
-          <span className="text-[#2B1B16] font-semibold">নিরাপদ চেকআউট</span>
+          <span className="text-[#081621] font-semibold">Secure Checkout</span>
         </div>
 
-        <h1 className="text-2xl md:text-3xl font-black mb-8 text-[#2B1B16]" style={{ fontFamily: "'Playfair Display', serif" }}>
-          অর্ডার কনফার্মেশন ও চেকআউট
+        <h1 className="text-2xl md:text-3xl font-extrabold mb-6 text-[#081621]">
+          Order Confirmation &amp; Checkout
         </h1>
 
-        <form onSubmit={handleSubmitOrder} className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+        {orderError && (
+          <div className="mb-6 p-4 rounded bg-red-50 border border-red-300 text-red-700 text-sm font-medium">
+            {orderError}
+          </div>
+        )}
 
-          {/* ── Left 2 Columns: Delivery Address & Details ─────────────── */}
+        <form onSubmit={handleSubmitOrder} className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
           <div className="lg:col-span-2 space-y-6">
-
-            {/* Customer Details Box */}
-            <div className="bg-white rounded-3xl p-6 md:p-8 border border-[#E7DED5] shadow-sm">
-              <h2 className="text-base font-bold text-[#2B1B16] mb-4 flex items-center gap-2">
-                <Truck size={18} style={{ color: '#B89558' }} />
-                <span>ডেলিভারি তথ্য ও ঠিকানা (বাংলাদেশ)</span>
+            <div className="bg-white rounded p-6 border border-gray-200 shadow-sm">
+              <h2 className="text-base font-bold text-[#081621] mb-4 flex items-center gap-2">
+                <Truck size={18} className="text-[#EF4A23]" />
+                <span>Delivery Information (Bangladesh)</span>
               </h2>
 
               <div className="space-y-4">
                 <div>
-                  <label className="block text-xs font-bold text-[#2B1B16] mb-1">
-                    আপনার সম্পূর্ণ নাম *
+                  <label className="block text-xs font-bold text-[#081621] mb-1">
+                    Full Name *
                   </label>
                   <input
                     type="text"
                     required
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    placeholder="উদা: আব্দুল্লাহ আল মামুন"
-                    className="w-full px-4 py-2.5 rounded-xl text-xs md:text-sm border border-[#E7DED5] bg-[#FAF6F0] focus:outline-none"
+                    placeholder="Enter your full name"
+                    className="w-full px-3.5 py-2.5 rounded text-xs md:text-sm border border-gray-300 bg-[#F9FAFB] focus:outline-none focus:border-[#EF4A23]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#2B1B16] mb-1">
-                    সচল মোবাইল নম্বর * (ডেলিভারির জন্য)
+                  <label className="block text-xs font-bold text-[#081621] mb-1">
+                    Mobile Number *
                   </label>
                   <input
                     type="tel"
                     required
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                    placeholder="উদা: 017XXXXXXXX"
-                    className="w-full px-4 py-2.5 rounded-xl text-xs md:text-sm border border-[#E7DED5] bg-[#FAF6F0] focus:outline-none"
+                    placeholder="017XXXXXXXX"
+                    className="w-full px-3.5 py-2.5 rounded text-xs md:text-sm border border-gray-300 bg-[#F9FAFB] focus:outline-none focus:border-[#EF4A23]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#2B1B16] mb-1">
-                    জেলা নির্বাচন করুন *
+                  <label className="block text-xs font-bold text-[#081621] mb-1">
+                    District *
                   </label>
                   <select
                     value={formData.district}
                     onChange={(e) => setFormData({ ...formData, district: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl text-xs md:text-sm border border-[#E7DED5] bg-[#FAF6F0] focus:outline-none cursor-pointer"
+                    className="w-full px-3.5 py-2.5 rounded text-xs md:text-sm border border-gray-300 bg-[#F9FAFB] focus:outline-none focus:border-[#EF4A23] cursor-pointer"
                   >
                     {BD_DISTRICTS.map((d) => (
-                      <option key={d} value={d}>{d}</option>
+                      <option key={d} value={d}>
+                        {d}
+                      </option>
                     ))}
                   </select>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#2B1B16] mb-1">
-                    সম্পূর্ণ ডেলিভারি ঠিকানা (বাসা/রোড/এলাকা/উপজেলা) *
+                  <label className="block text-xs font-bold text-[#081621] mb-1">
+                    Full Delivery Address *
                   </label>
                   <textarea
                     rows={3}
                     required
                     value={formData.address}
                     onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                    placeholder="উদা: বাড়ি #১২, রোড #০৫, ব্লক-সি, বনশ্রী, ঢাকা..."
-                    className="w-full px-4 py-2.5 rounded-xl text-xs md:text-sm border border-[#E7DED5] bg-[#FAF6F0] focus:outline-none"
-                  ></textarea>
+                    placeholder="House #, Road #, Area, Thana..."
+                    className="w-full px-3.5 py-2.5 rounded text-xs md:text-sm border border-gray-300 bg-[#F9FAFB] focus:outline-none focus:border-[#EF4A23]"
+                  />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#2B1B16] mb-1">
-                    অর্ডার নোট (ঐচ্ছিক)
+                  <label className="block text-xs font-bold text-[#081621] mb-1">
+                    Order Notes (Optional)
                   </label>
                   <input
                     type="text"
                     value={formData.notes}
                     onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                    placeholder="বিশেষ কোনো নির্দেশনা থাকলে লিখুন..."
-                    className="w-full px-4 py-2.5 rounded-xl text-xs md:text-sm border border-[#E7DED5] bg-[#FAF6F0] focus:outline-none"
+                    placeholder="Any special delivery instructions..."
+                    className="w-full px-3.5 py-2.5 rounded text-xs md:text-sm border border-gray-300 bg-[#F9FAFB] focus:outline-none focus:border-[#EF4A23]"
                   />
                 </div>
               </div>
             </div>
 
-            {/* Payment Method Selector */}
-            <div className="bg-white rounded-3xl p-6 md:p-8 border border-[#E7DED5] shadow-sm">
-              <h2 className="text-base font-bold text-[#2B1B16] mb-4 flex items-center gap-2">
-                <ShieldCheck size={18} style={{ color: '#B89558' }} />
-                <span>পেমেন্ট মেথড নির্বাচন করুন</span>
+            <div className="bg-white rounded p-6 border border-gray-200 shadow-sm">
+              <h2 className="text-base font-bold text-[#081621] mb-4 flex items-center gap-2">
+                <ShieldCheck size={18} className="text-[#EF4A23]" />
+                <span>Payment Method</span>
               </h2>
 
-              <div className="space-y-3">
-                <label className="flex items-center gap-3 p-4 rounded-2xl border cursor-pointer transition-all bg-[#FAF6F0] border-[#B89558]">
-                  <input
-                    type="radio"
-                    name="payment"
-                    value="cod"
-                    checked={formData.paymentMethod === 'cod'}
-                    onChange={() => setFormData({ ...formData, paymentMethod: 'cod' })}
-                    className="accent-[#B89558]"
-                  />
-                  <div className="flex-1">
-                    <p className="font-bold text-xs md:text-sm text-[#2B1B16]">
-                      ক্যাশ অন ডেলিভারি (Cash on Delivery)
-                    </p>
-                    <p className="text-[11px] text-[#80736B]">
-                      পণ্য হাতে পেয়ে দেখে মূল্য পরিশোধ করার ১০০% নিরাপদ সুবিধা
-                    </p>
-                  </div>
-                  <Banknote className="w-5 h-5 text-[#B89558]" />
-                </label>
-              </div>
+              <label className="flex items-center gap-3 p-4 rounded border cursor-pointer bg-[#FFF8F6] border-[#EF4A23]">
+                <input
+                  type="radio"
+                  name="payment"
+                  value="cod"
+                  checked={formData.paymentMethod === 'cod'}
+                  onChange={() => setFormData({ ...formData, paymentMethod: 'cod' })}
+                  className="accent-[#EF4A23]"
+                />
+                <div className="flex-1">
+                  <p className="font-bold text-xs md:text-sm text-[#081621]">
+                    Cash on Delivery (COD)
+                  </p>
+                  <p className="text-[11px] text-gray-500">
+                    Pay in cash upon receiving and checking your product
+                  </p>
+                </div>
+                <Banknote className="w-5 h-5 text-[#EF4A23]" />
+              </label>
             </div>
-
           </div>
 
-          {/* ── Right Column: Order Summary & Coupon ───────────────────── */}
           <div className="space-y-6">
-
-            {/* Order Items Review */}
-            <div className="bg-white rounded-3xl p-6 border border-[#E7DED5] shadow-sm">
-              <h3 className="font-bold text-sm text-[#2B1B16] mb-4 pb-2 border-b border-[#E7DED5]">
-                অর্ডারের আইটেম ({cartCount})
+            <div className="bg-white rounded p-6 border border-gray-200 shadow-sm">
+              <h3 className="font-bold text-sm text-[#081621] mb-4 pb-2 border-b border-gray-200">
+                Order Items ({cartCount})
               </h3>
 
-              <div className="space-y-3 max-h-60 overflow-y-auto pr-1 divide-y divide-[#E7DED5]/60">
+              <div className="space-y-3 max-h-60 overflow-y-auto pr-1 divide-y divide-gray-100">
                 {cart?.items?.map((item) => {
                   const prod = item.product || {};
                   const price = prod.sellingPrice || prod.price || 0;
                   return (
-                    <div key={prod._id || item.productId} className="pt-2 first:pt-0 flex items-center gap-3">
-                      <div className="w-12 h-12 rounded-xl overflow-hidden bg-[#FAF6F0] flex-shrink-0">
+                    <div
+                      key={prod._id || item.productId}
+                      className="pt-2 first:pt-0 flex items-center gap-3"
+                    >
+                      <div className="w-12 h-12 rounded overflow-hidden bg-[#F9FAFB] border border-gray-200 flex-shrink-0">
                         <img
-                          src={prod.featuredImage || prod.images?.[0] || 'https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?w=600&q=80'}
-                          alt=""
+                          src={
+                            prod.featuredImage ||
+                            prod.images?.[0] ||
+                            'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=400&q=80'
+                          }
+                          alt={prod.name || ''}
                           className="w-full h-full object-cover"
                         />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-xs font-bold text-[#2B1B16] truncate">
-                          {prod.nameBn || prod.name}
+                        <p className="text-xs font-bold text-[#081621] truncate">
+                          {prod.name || prod.nameBn}
                         </p>
-                        <p className="text-[10px] text-[#80736B]">
-                          পরিমাণ: {item.quantity} × ৳{price.toLocaleString()}
+                        <p className="text-[11px] text-gray-500">
+                          Qty: {item.quantity} × ৳{price.toLocaleString()}
                         </p>
                       </div>
-                      <span className="text-xs font-bold text-[#2B1B16]">
+                      <span className="text-xs font-bold text-[#EF4A23]">
                         ৳{(price * item.quantity).toLocaleString()}
                       </span>
                     </div>
@@ -352,68 +395,64 @@ export default function CheckoutPage() {
                 })}
               </div>
 
-              {/* Coupon Code Input */}
-              <div className="mt-4 pt-4 border-t border-[#E7DED5]">
+              {/* Coupon */}
+              <div className="mt-4 pt-4 border-t border-gray-200">
                 <div className="flex gap-2">
                   <input
                     type="text"
                     value={couponCode}
                     onChange={(e) => setCouponCode(e.target.value)}
-                    placeholder="কুপন কোড (যেমন: SMZ10)"
-                    className="flex-1 px-3 py-2 rounded-xl text-xs border border-[#E7DED5] bg-[#FAF6F0] focus:outline-none"
+                    placeholder="Enter coupon code"
+                    className="flex-1 px-3 py-2 rounded text-xs border border-gray-300 bg-[#F9FAFB] focus:outline-none focus:border-[#3749BB]"
                   />
                   <button
                     type="button"
                     onClick={handleApplyCoupon}
-                    className="px-3 py-2 rounded-xl text-xs font-bold text-white"
-                    style={{ background: '#2B1B16' }}
+                    className="px-3.5 py-2 rounded text-xs font-bold text-white bg-[#3749BB] hover:bg-[#081621]"
                   >
-                    প্রয়োগ
+                    Apply
                   </button>
                 </div>
                 {couponMsg && (
-                  <p className="text-[11px] mt-1.5 font-semibold text-[#B89558]">{couponMsg}</p>
+                  <p className="text-[11px] mt-1.5 font-semibold text-[#3749BB]">{couponMsg}</p>
                 )}
               </div>
 
               {/* Totals */}
-              <div className="mt-4 pt-4 border-t border-[#E7DED5] space-y-2 text-xs">
-                <div className="flex justify-between text-[#80736B]">
-                  <span>পণ্যের মূল্য (Subtotal):</span>
-                  <span className="font-semibold text-[#2B1B16]">৳{subtotal.toLocaleString()}</span>
+              <div className="mt-4 pt-4 border-t border-gray-200 space-y-2 text-xs">
+                <div className="flex justify-between text-gray-600">
+                  <span>Subtotal:</span>
+                  <span className="font-semibold text-[#081621]">
+                    ৳{subtotal.toLocaleString()}
+                  </span>
                 </div>
-                <div className="flex justify-between text-[#80736B]">
-                  <span>ডেলিভারি ফি ({formData.district.includes('Dhaka') ? 'ঢাকার ভেতর' : 'ঢাকার বাইরে'}):</span>
-                  <span className="font-semibold text-[#2B1B16]">৳{deliveryFee}</span>
+                <div className="flex justify-between text-gray-600">
+                  <span>Delivery Fee:</span>
+                  <span className="font-semibold text-[#081621]">৳{deliveryFee}</span>
                 </div>
                 {discountAmount > 0 && (
-                  <div className="flex justify-between text-[#32805A] font-semibold">
-                    <span>কুপন ছাড়:</span>
-                    <span>-৳{discountAmount}</span>
+                  <div className="flex justify-between text-green-600 font-semibold">
+                    <span>Coupon Discount:</span>
+                    <span>-৳{discountAmount.toLocaleString()}</span>
                   </div>
                 )}
-                <div className="flex justify-between text-base font-black text-[#2B1B16] pt-3 border-t border-[#E7DED5]">
-                  <span>সর্বমোট প্রদেয়:</span>
-                  <span>৳{finalTotal.toLocaleString()}</span>
+                <div className="flex justify-between text-base font-extrabold text-[#081621] pt-3 border-t border-gray-200">
+                  <span>Total Payable:</span>
+                  <span className="text-[#EF4A23]">৳{finalTotal.toLocaleString()}</span>
                 </div>
               </div>
 
-              {/* Submit Order Button */}
               <button
                 type="submit"
                 disabled={submitting || cartCount === 0}
-                className="w-full mt-6 py-3.5 rounded-xl font-bold text-xs md:text-sm text-white shadow-md hover:opacity-90 active:scale-98 transition-all flex items-center justify-center gap-2"
-                style={{ background: '#2B1B16' }}
+                className="w-full mt-6 py-3 rounded font-bold text-xs md:text-sm text-white bg-[#EF4A23] hover:bg-[#D53E1B] shadow transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
               >
-                <Lock size={15} className="text-[#B89558]" />
-                <span>{submitting ? 'অর্ডার প্রক্রিয়াধীন...' : 'অর্ডার নিশ্চিত করুন (Confirm Order)'}</span>
+                <Lock size={15} />
+                <span>{submitting ? 'Placing Order...' : 'Confirm Order'}</span>
               </button>
             </div>
-
           </div>
-
         </form>
-
       </div>
     </div>
   );

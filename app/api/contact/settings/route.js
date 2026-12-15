@@ -112,7 +112,14 @@ export async function POST(request) {
         { upsert: true, new: true, setDefaultsOnInsert: true }
       );
     } catch (dbErr) {
-      console.warn('DB error while updating whatsapp settings (persisted to disk store):', dbErr.message);
+      console.error('DB error while updating whatsapp settings:', dbErr.message);
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'Database error while saving settings: ' + dbErr.message,
+        },
+        { status: 500 }
+      );
     }
 
     return NextResponse.json({
