@@ -3,9 +3,17 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { 
-  Heart, ShoppingBag, Truck, ShieldCheck, RotateCcw, 
-  Minus, Plus, Check, ChevronRight, ArrowLeft, Share2, Sparkles 
+import {
+  Heart,
+  ShoppingCart,
+  Truck,
+  ShieldCheck,
+  RotateCcw,
+  Minus,
+  Plus,
+  ChevronRight,
+  ArrowLeft,
+  Smartphone,
 } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import ProductCard from '../../components/ProductCard';
@@ -29,7 +37,6 @@ export default function ProductDetailPage({ params }) {
 
   useEffect(() => {
     async function loadProduct() {
-      // 1. Try local catalog first for immediate render
       const localProduct = getIslamicProductBySlug(slug);
       if (localProduct) {
         setProduct(localProduct);
@@ -37,9 +44,8 @@ export default function ProductDetailPage({ params }) {
         if (localProduct.colors?.length) setSelectedColor(localProduct.colors[0]);
       }
 
-      // 2. Also try API if available
       try {
-        const res = await fetch(`/api/products?slug=${slug}`);
+        const res = await fetch(`/api/products?slug=${encodeURIComponent(slug)}`, { cache: 'no-store' });
         const data = await res.json();
         if (data.products?.[0]) {
           const p = data.products[0];
@@ -48,7 +54,7 @@ export default function ProductDetailPage({ params }) {
           if (p.colors?.length) setSelectedColor(p.colors[0]);
         }
       } catch (e) {
-        // use localProduct
+        // Fallback to localProduct
       } finally {
         setLoading(false);
       }
@@ -58,10 +64,10 @@ export default function ProductDetailPage({ params }) {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center py-20" style={{ background: '#FAF6F0' }}>
+      <div className="min-h-screen flex items-center justify-center py-20 bg-[#F2F4F8]">
         <div className="text-center">
-          <div className="w-10 h-10 border-3 border-[#B89558] border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
-          <p className="text-xs text-[#80736B] font-bold">পণ্য লোড হচ্ছে...</p>
+          <div className="w-10 h-10 border-3 border-[#EF4A23] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+          <p className="text-xs text-gray-600 font-bold">Loading product...</p>
         </div>
       </div>
     );
@@ -69,53 +75,52 @@ export default function ProductDetailPage({ params }) {
 
   if (!product) {
     return (
-      <div className="min-h-screen flex items-center justify-center py-20 px-4" style={{ background: '#FAF6F0' }}>
-        <div className="bg-white rounded-3xl p-8 md:p-12 text-center border border-[#E7DED5] max-w-md w-full shadow-sm">
-          <div className="w-14 h-14 bg-[#F7F1E8] rounded-full flex items-center justify-center mx-auto mb-4 text-[#B89558]">
-            <Sparkles size={24} />
+      <div className="min-h-screen flex items-center justify-center py-20 px-4 bg-[#F2F4F8]">
+        <div className="bg-white rounded p-8 md:p-12 text-center border border-gray-200 max-w-md w-full shadow-sm">
+          <div className="w-14 h-14 bg-[#FFF1ED] rounded-full flex items-center justify-center mx-auto mb-4 text-[#EF4A23]">
+            <Smartphone size={24} />
           </div>
-          <h1 className="text-xl font-bold text-[#2B1B16] mb-2">পণ্যটি পাওয়া যায়নি</h1>
-          <p className="text-xs text-[#80736B] mb-6">
-            দুঃখিত, আপনি যে ইসলামিক পণ্যটি খুঁজছেন তা বর্তমানে উপলব্ধ নেই।
+          <h1 className="text-xl font-bold text-[#081621] mb-2">Product Not Found</h1>
+          <p className="text-xs text-gray-600 mb-6">
+            Sorry, the product you are looking for is unavailable or removed.
           </p>
           <Link
             href="/shop"
-            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs font-bold text-white"
-            style={{ background: '#2B1B16' }}
+            className="inline-flex items-center gap-2 px-6 py-2.5 rounded text-xs font-bold text-white bg-[#EF4A23] hover:bg-[#D53E1B]"
           >
             <ArrowLeft size={14} />
-            <span>সকল পণ্য দেখুন</span>
+            <span>Browse All Products</span>
           </Link>
         </div>
       </div>
     );
   }
 
-  const allImages = product.images?.length > 0
-    ? product.images
-    : product.featuredImage
+  const allImages =
+    product.images?.length > 0
+      ? product.images
+      : product.featuredImage
       ? [product.featuredImage]
-      : ['https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?w=800&q=80'];
+      : ['https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=800&q=80'];
 
   const currentImage = allImages[selectedImage] || allImages[0];
   const sellingPrice = product.sellingPrice || product.price || 0;
   const regularPrice = product.regularPrice || product.oldPrice || 0;
-  const discount = regularPrice > sellingPrice
-    ? Math.round(((regularPrice - sellingPrice) / regularPrice) * 100) : 0;
+  const saveAmount = regularPrice > sellingPrice ? regularPrice - sellingPrice : 0;
   const stockQty = typeof product.stockQuantity === 'number' ? product.stockQuantity : 10;
   const inStock = stockQty > 0 && product.stockStatus !== 'out_of_stock';
 
-  const relatedProducts = ISLAMIC_PRODUCTS.filter(p =>
-    (p.category?.slug === (product.category?.slug || product.category)) && p.slug !== product.slug
-  ).slice(0, 4);
+  const catSlug = product.category?.slug || product.category || 'smartphones';
+  const catName = product.category?.name || product.category?.nameBn || 'Smartphones & Accessories';
+
+  const relatedProducts = ISLAMIC_PRODUCTS.filter(
+    (p) => p.category?.slug === catSlug && p.slug !== product.slug
+  ).slice(0, 5);
 
   const handleAddToCart = async () => {
     if (isAdding || added || !inStock) return;
     setIsAdding(true);
-    const result = await addToCart(product._id || product.id, quantity, {
-      size: selectedSize,
-      color: selectedColor,
-    });
+    const result = await addToCart(product._id || product.id, quantity);
     setIsAdding(false);
     if (result.success) {
       setAdded(true);
@@ -125,77 +130,65 @@ export default function ProductDetailPage({ params }) {
 
   const handleBuyNow = async () => {
     if (!inStock) return;
-    await addToCart(product._id || product.id, quantity, {
-      size: selectedSize,
-      color: selectedColor,
-    });
+    await addToCart(product._id || product.id, quantity);
     router.push('/checkout');
   };
 
   return (
-    <div className="min-h-screen py-6 md:py-10" style={{ background: '#FAF6F0', color: '#2A211D' }}>
-      <div className="max-w-7xl mx-auto px-4">
-
+    <div className="min-h-screen py-6 md:py-10 bg-[#F2F4F8] text-[#111111]">
+      <div className="max-w-[1320px] mx-auto px-4">
         {/* ── Breadcrumb ────────────────────────────────────────────── */}
-        <div className="flex items-center gap-2 text-xs text-[#80736B] mb-6 overflow-x-auto no-scrollbar">
-          <Link href="/" className="hover:text-[#2B1B16] whitespace-nowrap">হোম</Link>
+        <div className="flex items-center gap-2 text-xs text-gray-500 mb-5 overflow-x-auto no-scrollbar">
+          <Link href="/" className="hover:text-[#EF4A23] whitespace-nowrap">Home</Link>
           <ChevronRight size={12} />
-          <Link href="/shop" className="hover:text-[#2B1B16] whitespace-nowrap">পণ্যসমূহ</Link>
+          <Link href="/shop" className="hover:text-[#EF4A23] whitespace-nowrap">Products</Link>
           <ChevronRight size={12} />
-          <Link
-            href={`/category/${product.category?.slug || product.category}`}
-            className="hover:text-[#2B1B16] whitespace-nowrap"
-          >
-            {product.category?.nameBn || product.category?.name || 'ক্যাটাগরি'}
+          <Link href={`/category/${catSlug}`} className="hover:text-[#EF4A23] whitespace-nowrap">
+            {catName}
           </Link>
           <ChevronRight size={12} />
-          <span className="text-[#2B1B16] font-semibold truncate max-w-[200px]">
-            {product.nameBn || product.name}
+          <span className="text-[#081621] font-semibold truncate max-w-[220px]">
+            {product.name || product.nameBn}
           </span>
         </div>
 
         {/* ── Main Product Grid ─────────────────────────────────────── */}
-        <div className="bg-white rounded-3xl border border-[#E7DED5] p-5 md:p-8 shadow-sm mb-12">
+        <div className="bg-white rounded border border-gray-200 p-5 md:p-8 shadow-sm mb-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 md:gap-12">
-
-            {/* Left: Product Images Gallery */}
+            {/* Left: Images */}
             <div>
-              <div className="relative aspect-square rounded-2xl overflow-hidden mb-3 bg-[#F7F1E8] border border-[#E7DED5]">
-                {discount > 0 && (
-                  <span
-                    className="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-lg text-white text-xs font-bold shadow-sm"
-                    style={{ background: '#B89558' }}
-                  >
-                    {discount}% ছাড়
+              <div className="relative aspect-square rounded overflow-hidden mb-3 bg-white border border-gray-200">
+                {saveAmount > 0 && (
+                  <span className="absolute top-3 left-0 z-10 px-3 py-1 rounded-r bg-[#6E2594] text-white text-xs font-bold shadow-sm">
+                    Save: ৳{saveAmount.toLocaleString()}
                   </span>
                 )}
                 <button
                   onClick={() => setWishlisted(!wishlisted)}
-                  className="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-white border border-[#E7DED5] flex items-center justify-center shadow-sm hover:scale-110 transition-all"
+                  className="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-white border border-gray-200 flex items-center justify-center shadow-sm hover:border-[#EF4A23] transition-colors"
                   aria-label="Wishlist"
                 >
                   <Heart
                     className="w-4 h-4"
-                    fill={wishlisted ? '#B89558' : 'none'}
-                    style={{ color: wishlisted ? '#B89558' : '#80736B' }}
+                    fill={wishlisted ? '#EF4A23' : 'none'}
+                    style={{ color: wishlisted ? '#EF4A23' : '#666666' }}
                   />
                 </button>
                 <img
                   src={currentImage}
-                  alt={product.nameBn || product.name}
+                  alt={product.name || product.nameBn}
                   className="w-full h-full object-cover"
                 />
               </div>
 
-              {/* Thumbnails */}
               {allImages.length > 1 && (
                 <div className="flex gap-2 overflow-x-auto no-scrollbar">
                   {allImages.map((img, idx) => (
                     <button
                       key={idx}
                       onClick={() => setSelectedImage(idx)}
-                      className={`relative w-16 h-16 rounded-xl overflow-hidden border-2 flex-shrink-0 transition-all ${
-                        selectedImage === idx ? 'border-[#B89558] scale-102' : 'border-[#E7DED5] opacity-70'
+                      className={`relative w-16 h-16 rounded overflow-hidden border-2 flex-shrink-0 transition-all ${
+                        selectedImage === idx ? 'border-[#EF4A23]' : 'border-gray-200 opacity-70'
                       }`}
                     >
                       <img src={img} alt="" className="w-full h-full object-cover" />
@@ -205,68 +198,64 @@ export default function ProductDetailPage({ params }) {
               )}
             </div>
 
-            {/* Right: Product Details & Purchase Actions */}
+            {/* Right: Product Info & Actions */}
             <div className="flex flex-col justify-between">
               <div>
-                {/* Category & Stock Tag */}
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#B89558]">
-                    {product.category?.nameBn || product.category?.name || 'Singair Mobile Zone ইসলামিক পণ্য'}
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#3749BB]">
+                    {catName}
                   </span>
                   <span
-                    className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${
-                      inStock ? 'bg-[#E8F5EE] text-[#32805A]' : 'bg-red-50 text-red-600'
+                    className={`text-xs font-bold px-2.5 py-0.5 rounded ${
+                      inStock ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-600'
                     }`}
                   >
-                    {inStock ? '✓ ইন স্টক' : 'স্টক শেষ'}
+                    {inStock ? 'In Stock' : 'Out of Stock'}
                   </span>
                 </div>
 
-                {/* Product Title */}
-                <h1 className="text-xl md:text-3xl font-black mb-1 leading-snug text-[#2B1B16]">
-                  {product.nameBn || product.name}
+                <h1 className="text-xl md:text-3xl font-extrabold mb-3 leading-snug text-[#081621]">
+                  {product.name || product.nameBn}
                 </h1>
-                {product.nameBn && product.name && (
-                  <p className="text-xs md:text-sm text-[#80736B] mb-4 font-medium">
-                    {product.name}
+
+                {product.brand && (
+                  <p className="text-xs text-gray-500 mb-3">
+                    Brand: <span className="font-semibold text-[#081621]">{product.brand}</span>
                   </p>
                 )}
 
-                {/* Price */}
-                <div className="flex items-baseline gap-3 mb-6 p-4 rounded-2xl bg-[#F7F1E8] border border-[#E7DED5]">
-                  <span className="text-2xl md:text-3xl font-black text-[#2B1B16]">
+                {/* Price Box */}
+                <div className="flex items-baseline gap-3 mb-6 p-4 rounded bg-[#F2F4F8] border border-gray-200">
+                  <span className="text-2xl md:text-3xl font-extrabold text-[#EF4A23]">
                     ৳{sellingPrice.toLocaleString()}
                   </span>
-                  {discount > 0 && (
-                    <span className="text-sm line-through text-[#80736B] font-medium">
+                  {saveAmount > 0 && (
+                    <span className="text-sm line-through text-gray-500 font-medium">
                       ৳{regularPrice.toLocaleString()}
                     </span>
                   )}
-                  {discount > 0 && (
-                    <span className="text-xs font-bold text-[#B89558] ml-auto">
-                      সাশ্রয় ৳{(regularPrice - sellingPrice).toLocaleString()}
+                  {saveAmount > 0 && (
+                    <span className="text-xs font-bold text-[#6E2594] ml-auto">
+                      Save ৳{saveAmount.toLocaleString()}
                     </span>
                   )}
                 </div>
 
-                {/* Variants: Size Selector (for clothing) */}
+                {/* Storage / Model Variants */}
                 {product.sizes && product.sizes.length > 0 && (
                   <div className="mb-5">
-                    <div className="flex items-center justify-between mb-2">
-                      <label className="text-xs font-bold uppercase tracking-wider text-[#2B1B16]">
-                        সাইজ নির্বাচন করুন:
-                      </label>
-                      <span className="text-[11px] text-[#B89558] font-bold">স্ট্যান্ডার্ড ফিট</span>
-                    </div>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-[#081621] mb-2">
+                      Storage / Variant:
+                    </label>
                     <div className="flex gap-2 flex-wrap">
                       {product.sizes.map((s) => (
                         <button
                           key={s}
                           onClick={() => setSelectedSize(s)}
-                          className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border transition-all ${
+                          className={`px-3.5 py-1.5 rounded text-xs font-bold border transition-all ${
                             selectedSize === s
-                              ? 'bg-[#2B1B16] text-white border-[#2B1B16] shadow-sm'
-                              : 'bg-white text-[#2B1B16] border-[#E7DED5] hover:bg-[#F7F1E8]'
+                              ? 'bg-[#081621] text-white border-[#081621]'
+                              : 'bg-white text-[#111111] border-gray-300 hover:border-[#EF4A23]'
                           }`}
                         >
                           {s}
@@ -276,21 +265,21 @@ export default function ProductDetailPage({ params }) {
                   </div>
                 )}
 
-                {/* Variants: Color Selector if available */}
+                {/* Color Selector */}
                 {product.colors && product.colors.length > 0 && (
                   <div className="mb-5">
-                    <label className="block text-xs font-bold uppercase tracking-wider text-[#2B1B16] mb-2">
-                      রং:
+                    <label className="block text-xs font-bold uppercase tracking-wider text-[#081621] mb-2">
+                      Color:
                     </label>
                     <div className="flex gap-2 flex-wrap">
                       {product.colors.map((c) => (
                         <button
                           key={c}
                           onClick={() => setSelectedColor(c)}
-                          className={`px-3 py-1 rounded-xl text-xs font-semibold border transition-all ${
+                          className={`px-3 py-1.5 rounded text-xs font-semibold border transition-all ${
                             selectedColor === c
-                              ? 'bg-[#B89558] text-white border-[#B89558]'
-                              : 'bg-white text-[#2B1B16] border-[#E7DED5]'
+                              ? 'bg-[#3749BB] text-white border-[#3749BB]'
+                              : 'bg-white text-[#111111] border-gray-300 hover:border-[#3749BB]'
                           }`}
                         >
                           {c}
@@ -300,94 +289,89 @@ export default function ProductDetailPage({ params }) {
                   </div>
                 )}
 
-                {/* Quantity Selector */}
+                {/* Quantity */}
                 <div className="flex items-center gap-4 mb-6">
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#2B1B16]">
-                    পরিমাণ:
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#081621]">
+                    Quantity:
                   </span>
-                  <div className="flex items-center border border-[#E7DED5] rounded-xl bg-[#F7F1E8]">
+                  <div className="flex items-center border border-gray-300 rounded bg-[#F9FAFB]">
                     <button
                       onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                      className="p-2 text-[#2B1B16] hover:bg-white rounded-l-xl transition-colors"
+                      className="p-2 text-[#081621] hover:bg-gray-200 rounded-l"
                       disabled={quantity <= 1}
                     >
                       <Minus size={14} />
                     </button>
-                    <span className="w-10 text-center font-bold text-sm text-[#2B1B16]">
+                    <span className="w-10 text-center font-bold text-sm text-[#081621]">
                       {quantity}
                     </span>
                     <button
                       onClick={() => setQuantity(quantity + 1)}
-                      className="p-2 text-[#2B1B16] hover:bg-white rounded-r-xl transition-colors"
+                      className="p-2 text-[#081621] hover:bg-gray-200 rounded-r"
                     >
                       <Plus size={14} />
                     </button>
                   </div>
                 </div>
 
-                {/* Action Buttons: Add to Cart & Buy Now */}
+                {/* Action Buttons */}
                 <div className="grid grid-cols-2 gap-3 mb-6">
                   <button
                     onClick={handleAddToCart}
                     disabled={isAdding || added || !inStock}
-                    className="w-full py-3 md:py-3.5 rounded-xl font-bold text-xs md:text-sm border transition-all flex items-center justify-center gap-2 active:scale-98 shadow-sm"
-                    style={{
-                      background: added ? '#E8F5EE' : '#FAF6F0',
-                      color: added ? '#32805A' : '#2B1B16',
-                      borderColor: added ? '#32805A' : '#E7DED5',
-                    }}
+                    className={`w-full py-3 rounded font-bold text-xs md:text-sm border transition-all flex items-center justify-center gap-2 ${
+                      added
+                        ? 'bg-green-600 text-white border-green-600'
+                        : 'bg-[#F2F4F8] hover:bg-[#3749BB] text-[#3749BB] hover:text-white border-[#3749BB]'
+                    }`}
                   >
-                    <ShoppingBag size={16} />
-                    <span>{isAdding ? 'যুক্ত হচ্ছে...' : added ? '✓ ব্যাগে যুক্ত হয়েছে' : 'কার্টে যোগ করুন'}</span>
+                    <ShoppingCart size={16} />
+                    <span>{isAdding ? 'Adding...' : added ? 'Added to Cart' : 'Add to Cart'}</span>
                   </button>
 
                   <button
                     onClick={handleBuyNow}
                     disabled={!inStock}
-                    className="w-full py-3 md:py-3.5 rounded-xl font-bold text-xs md:text-sm text-white transition-all shadow-md hover:opacity-90 active:scale-98 flex items-center justify-center gap-1.5"
-                    style={{ background: '#2B1B16' }}
+                    className="w-full py-3 rounded font-bold text-xs md:text-sm text-white bg-[#EF4A23] hover:bg-[#D53E1B] shadow transition-colors flex items-center justify-center"
                   >
-                    <span>সরাসরি অর্ডার করুন</span>
+                    <span>Buy Now</span>
                   </button>
                 </div>
               </div>
 
-              {/* Delivery and Trust summary */}
-              <div className="border-t border-[#E7DED5] pt-4 space-y-2 text-xs text-[#80736B]">
+              <div className="border-t border-gray-200 pt-4 space-y-2 text-xs text-gray-600">
                 <div className="flex items-center gap-2">
-                  <Truck size={15} style={{ color: '#B89558' }} />
-                  <span>সারাদেশে হোম ডেলিভারি (ক্যাশ অন ডেলিভারি প্রযোজ্য)</span>
+                  <Truck size={15} className="text-[#EF4A23]" />
+                  <span>Fast nationwide delivery (Cash on Delivery available)</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <RotateCcw size={15} style={{ color: '#B89558' }} />
-                  <span>৭ দিনের সহজ সাইজ এক্সচেঞ্জ ও রিটার্ন গ্যারান্টি</span>
+                  <RotateCcw size={15} className="text-[#EF4A23]" />
+                  <span>7-day easy replacement warranty on manufacturing defects</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <ShieldCheck size={15} style={{ color: '#B89558' }} />
-                  <span>১০০% খাঁটি উপাদানের নিশ্চয়তা ও স্বচ্ছ সার্ভিস</span>
+                  <ShieldCheck size={15} className="text-[#EF4A23]" />
+                  <span>100% genuine products with official warranty support</span>
                 </div>
               </div>
-
             </div>
-
           </div>
         </div>
 
-        {/* ── Product Tabs: Description, Specs, Delivery ─────────────── */}
-        <div className="bg-white rounded-3xl border border-[#E7DED5] p-5 md:p-8 shadow-sm mb-14">
-          <div className="flex border-b border-[#E7DED5] gap-4 md:gap-8 mb-6 overflow-x-auto no-scrollbar">
+        {/* ── Product Tabs ──────────────────────────────────────────── */}
+        <div className="bg-white rounded border border-gray-200 p-5 md:p-8 shadow-sm mb-10">
+          <div className="flex border-b border-gray-200 gap-6 mb-5 overflow-x-auto no-scrollbar">
             {[
-              { id: 'description', label: 'পণ্যের বিবরণ' },
-              { id: 'specifications', label: 'স্পেসিফিকেশন ও সাইজ' },
-              { id: 'delivery', label: 'ডেলিভারি ও রিটার্ন পলিসি' },
+              { id: 'description', label: 'Description' },
+              { id: 'specifications', label: 'Specifications' },
+              { id: 'delivery', label: 'Delivery & Warranty' },
             ].map((tab) => (
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
                 className={`pb-3 text-xs md:text-sm font-bold border-b-2 whitespace-nowrap transition-all ${
                   activeTab === tab.id
-                    ? 'border-[#B89558] text-[#2B1B16]'
-                    : 'border-transparent text-[#80736B] hover:text-[#2B1B16]'
+                    ? 'border-[#EF4A23] text-[#EF4A23]'
+                    : 'border-transparent text-gray-500 hover:text-[#081621]'
                 }`}
               >
                 {tab.label}
@@ -396,92 +380,57 @@ export default function ProductDetailPage({ params }) {
           </div>
 
           {activeTab === 'description' && (
-            <div className="text-xs md:text-sm leading-relaxed space-y-4 text-[#2A211D]">
-              <p>{product.descriptionBn || product.description}</p>
-              {product.fabric && (
-                <p>
-                  <strong>কাপড়ের বিবরণ:</strong> {product.fabric}
-                </p>
-              )}
-              {product.fragranceNotes && (
-                <p>
-                  <strong>সুগন্ধির নোটস:</strong> {product.fragranceNotes}
-                </p>
-              )}
-              {product.boxIncludes && (
-                <p>
-                  <strong>উপহার বক্সে যা থাকছে:</strong> {product.boxIncludes}
-                </p>
-              )}
+            <div className="text-xs md:text-sm leading-relaxed space-y-3 text-gray-700">
+              <p>{product.description || product.descriptionBn || 'Official product at Singair Mobile Zone.'}</p>
             </div>
           )}
 
           {activeTab === 'specifications' && (
-            <div className="text-xs md:text-sm space-y-3">
-              <div className="p-4 rounded-xl bg-[#FAF6F0] border border-[#E7DED5]">
-                <p className="font-semibold text-[#2B1B16] mb-1">প্রোডাক্ট স্পেসিফিকেশন:</p>
-                <p className="text-[#80736B] leading-relaxed">
-                  {product.specification || '১০০% খাঁটি ও পরীক্ষিত ইসলামিক লাইফস্টাইল পণ্য।'}
+            <div className="text-xs md:text-sm">
+              <div className="p-4 rounded bg-[#F9FAFB] border border-gray-200">
+                <p className="font-semibold text-[#081621] mb-1">Key Specifications:</p>
+                <p className="text-gray-700 leading-relaxed">
+                  {product.specification || product.specificationBn || '100% Genuine Official Product'}
                 </p>
               </div>
-
-              {/* Clothing Size Chart Guide */}
-              {product.sizes && product.sizes.length > 0 && (
-                <div className="p-4 rounded-xl bg-white border border-[#E7DED5]">
-                  <p className="font-bold text-[#2B1B16] mb-2">পাঞ্জাবি সাইজ চার্ট (ইঞ্চি):</p>
-                  <div className="grid grid-cols-4 gap-2 text-center text-xs">
-                    <div className="p-2 bg-[#FAF6F0] rounded-lg font-semibold">সাইজ ৩৮: বুক ৪০&quot;, ঝুল ৪০&quot;</div>
-                    <div className="p-2 bg-[#FAF6F0] rounded-lg font-semibold">সাইজ ৪০: বুক ৪২&quot;, ঝুল ৪২&quot;</div>
-                    <div className="p-2 bg-[#FAF6F0] rounded-lg font-semibold">সাইজ ৪২: বুক ৪৪&quot;, ঝুল ৪৪&quot;</div>
-                    <div className="p-2 bg-[#FAF6F0] rounded-lg font-semibold">সাইজ ৪৪: বুক ৪৬&quot;, ঝুল ৪৪&quot;</div>
-                  </div>
-                </div>
-              )}
             </div>
           )}
 
           {activeTab === 'delivery' && (
-            <div className="text-xs md:text-sm space-y-3 text-[#2A211D]">
-              <div className="p-4 rounded-xl bg-[#FAF6F0] border border-[#E7DED5] space-y-2">
-                <p className="font-bold text-[#2B1B16]">ডেলিভারি চার্জ ও সময়সীমা:</p>
-                <ul className="list-disc pl-5 space-y-1 text-[#80736B]">
-                  <li>ঢাকা সিটির ভেতর: হোম ডেলিভারি ৬০ টাকা (২৪ - ৪৮ ঘণ্টা)</li>
-                  <li>ঢাকার বাইরে সারাদেশে: ১২০ টাকা (২ - ৩ কার্যদিবস)</li>
-                  <li>ক্যাশ অন ডেলিভারি (COD) সুবিধা সারাদেশে প্রযোজ্য</li>
+            <div className="text-xs md:text-sm space-y-3 text-gray-700">
+              <div className="p-4 rounded bg-[#F9FAFB] border border-gray-200 space-y-2">
+                <p className="font-bold text-[#081621]">Delivery Charges &amp; Timeline:</p>
+                <ul className="list-disc pl-5 space-y-1 text-gray-600">
+                  <li>Singair &amp; Dhaka City: ৳60 Home Delivery (24–48 hours)</li>
+                  <li>Outside Dhaka: ৳120 Nationwide Courier (2–3 business days)</li>
+                  <li>Cash on Delivery (COD) supported across Bangladesh</li>
                 </ul>
-              </div>
-              <div className="p-4 rounded-xl bg-[#FAF6F0] border border-[#E7DED5] space-y-1">
-                <p className="font-bold text-[#2B1B16]">এক্সচেঞ্জ বা রিটার্ন নীতি:</p>
-                <p className="text-[#80736B]">
-                  পণ্য ডেলিভারি পাওয়ার পর কোনো সাইজ জনিত সমস্যা বা ত্রুটি থাকলে পণ্য পাওয়ার ৭ দিনের মধ্যে আমাদের হটলাইনে কল করে বা হোয়াটসঅ্যাপে মেসেজ দিয়ে এক্সচেঞ্জ সম্পন্ন করতে পারবেন।
-                </p>
               </div>
             </div>
           )}
         </div>
 
-        {/* ── Related Islamic Products ──────────────────────────────── */}
+        {/* ── Related Products ──────────────────────────────────────── */}
         {relatedProducts.length > 0 && (
           <div>
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-xl md:text-2xl font-black text-[#2B1B16]" style={{ fontFamily: "'Playfair Display', serif" }}>
-                সম্পর্কিত ইসলামিক পণ্য
+            <div className="flex items-center justify-between mb-5">
+              <h2 className="text-lg md:text-xl font-extrabold text-[#081621]">
+                Related Products
               </h2>
               <Link
-                href={`/category/${product.category?.slug || product.category}`}
-                className="text-xs font-bold text-[#B89558] hover:underline"
+                href={`/category/${catSlug}`}
+                className="text-xs font-bold text-[#3749BB] hover:text-[#EF4A23]"
               >
-                আরও দেখুন →
+                View More →
               </Link>
             </div>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 md:gap-4">
               {relatedProducts.map((p) => (
                 <ProductCard key={p._id || p.slug} product={p} />
               ))}
             </div>
           </div>
         )}
-
       </div>
     </div>
   );

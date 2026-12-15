@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import dbConnect from '@/lib/db';
-import { Product } from '@/models';
+import { Product, Category } from '@/models';
 import { ISLAMIC_PRODUCTS } from '@/lib/islamicCatalog';
 import { resolveCategoryObjectId } from '@/lib/resolveCategory';
 import { 
@@ -38,7 +38,9 @@ export async function GET(request) {
       if (category) {
         const resolvedCatId = await resolveCategoryObjectId(category);
         if (resolvedCatId) {
-          query.category = resolvedCatId;
+          const childCats = await Category.find({ parentId: resolvedCatId }).select('_id').lean();
+          const catIds = [resolvedCatId, ...childCats.map((c) => c._id)];
+          query.category = { $in: catIds };
         }
       }
       if (search) {

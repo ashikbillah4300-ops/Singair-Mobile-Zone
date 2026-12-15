@@ -82,8 +82,8 @@ export default function ProductsPage() {
   const fetchData = async () => {
     try {
       const [productsRes, categoriesRes] = await Promise.all([
-        fetch('/api/products'),
-        fetch('/api/categories')
+        fetch('/api/products?limit=200', { cache: 'no-store' }),
+        fetch('/api/categories?active=false', { cache: 'no-store' })
       ]);
       
       const productsData = await productsRes.json();
